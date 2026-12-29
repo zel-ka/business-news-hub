@@ -40,3 +40,10 @@
 
 ## Mobile menus
 - [x] Finish the mobile menu with expandable existing submenus; checked permitted menus, submenu navigation, active links, closing, 320px/390px phones and unchanged desktop navigation.
+
+## Stock, customers and app settings
+- [ ] Make stock adjustments atomic and validate counted quantities.
+- [ ] Record expiring stock batches and show expiry warnings.
+- [ ] Show customer balances and manual payment reminders.
+- [ ] Add Help & Support, privacy policy and device permissions.
+- [ ] Verify rules, security and screens.
