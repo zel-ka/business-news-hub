@@ -14,10 +14,5 @@ export function invoiceBalance(total: number, paid: number) {
   return { receivable: Math.max(0, total - paid), credit: Math.max(0, paid - total) };
 }
 export function reminderText(name: string, amount: number, due: string | null) {
-  return `Hello ${name}, a friendly payment reminder: your outstanding balance is TZS ${amount.toLocaleString("en-TZ")}${due ? `, due ${due}` : ""}. Please contact us to arrange payment. Thank you.`;
-}
-export function whatsappPhone(phone: string) {
-  const digits = phone.replace(/[^0-9]/g, "");
-  const normalized = /^0[67]\d{8}$/.test(digits) ? `255${digits.slice(1)}` : digits;
-  return /^[1-9]\d{7,14}$/.test(normalized) ? normalized : null;
+  return `${name} owes your business TZS ${amount.toLocaleString("en-TZ")}${due ? `, due ${due}` : ""}. Review the invoice and record any payment received before following up.`;
 }

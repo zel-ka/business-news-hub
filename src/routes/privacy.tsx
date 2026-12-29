@@ -2,12 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Bizz" },
+      { title: "Privacy Policy — BIZZ AUTOMATORS" },
       {
         name: "description",
         content: "How Bizz handles business records, device permissions and visitor statistics.",
       },
-      { property: "og:title", content: "Privacy Policy — Bizz" },
+      { property: "og:title", content: "Privacy Policy — BIZZ AUTOMATORS" },
       {
         property: "og:description",
         content: "How Bizz handles business records, device permissions and visitor statistics.",
@@ -22,18 +22,19 @@ function Privacy() {
   return (
     <main className="mx-auto min-h-screen max-w-3xl px-5 py-12">
       <h1 className="font-display text-3xl font-bold">Privacy Policy</h1>
-      <p className="my-4 text-muted-foreground">Bizz · Last updated 29 December 2026</p>
+      <p className="my-4 text-muted-foreground">BIZZ AUTOMATORS · Last updated 29 December 2026</p>
       <div className="space-y-5 text-sm leading-7 text-muted-foreground">
         <section>
           <h2 className="text-lg font-semibold text-foreground">
             Business and account information
           </h2>
           <p>
-            Bizz stores account details, business profiles, customers, invoices, payments,
-            inventory, uploaded product images and documents in Lovable Cloud to provide business
-            management. Signed-in accounts can access records according to the app's access rules.
-            Sign-in session information is saved in your browser to keep you signed in. The app also
-            saves some business display and onboarding preferences in your browser.
+            BIZZ AUTOMATORS operates Bizz and stores account details, business profiles, customers,
+            invoices, payments, inventory, uploaded product images and documents in Lovable Cloud to
+            provide business management. Signed-in accounts can access records according to the
+            app's access rules. Sign-in session information is saved in your browser to keep you
+            signed in. The app also saves some business display and onboarding preferences in your
+            browser.
           </p>
         </section>
         <section>
@@ -97,13 +98,11 @@ function Privacy() {
           <p>
             You can edit your business records, change notification preferences and revoke device
             permissions. Account closure deactivates access rather than physically erasing records.
-            No fixed deletion or retention period for business records has been configured. Contact
-            support to ask about access, corrections and retention.
+            Contact support to ask about access, corrections and retention.
           </p>
         </section>
         <p>
-          This operational policy needs the owner's legal identity and retention terms confirmed
-          before publication.
+          Business-record retention terms should be confirmed by BIZZ AUTOMATORS before publication.
         </p>
         <Link className="text-foreground underline" to="/help">
           Help & Support

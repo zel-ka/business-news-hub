@@ -32,7 +32,8 @@
 - [x] Add personal profile saving, preferred branch selection and confirmed sign-out actions.
 - [x] Verify Settings in the running app, saved changes and mobile layout.
 - [x] Connect Help & Support and Upgrade links to the supplied WhatsApp number.
-- [ ] Privacy policy and version/build wait for actual content.
+- [x] Add Privacy Policy for BIZZ AUTOMATORS.
+- [ ] Version/build awaits the owner’s release details.
 - [x] Implement the owner's transaction-reset rules and password-verified account deactivation safeguards.
 - [ ] Offline sync/device lists, PIN/biometric lock, translations/themes, optional inventory field visibility and automated WhatsApp/SMS reminders require their own integrations; clearly unavailable, not simulated.
 - [x] Verify admin-only transactional reset with exact-word and current-password verification; preserve shop setup/master records and zero product stock (the schema has no separate stock_levels table).
@@ -42,9 +43,10 @@
 - [x] Finish the mobile menu with expandable existing submenus; checked permitted menus, submenu navigation, active links, closing, 320px/390px phones and unchanged desktop navigation.
 
 ## Stock, customers and app settings
-- [ ] Make stock adjustments atomic and validate counted quantities.
-- [ ] Record expiring stock batches and show expiry warnings.
-- [ ] Show customer balances and manual payment reminders.
-- [ ] Add Help & Support, privacy policy and device permissions.
-- [ ] Verify rules, security and screens.
-- [ ] Use in-app owner payment reminders instead of WhatsApp, per the user's updated choice.
+- [x] Make stock adjustments atomic and validate counted quantities.
+- [x] Record expiring stock batches and show expiry warnings.
+- [x] Show customer balances and in-app owner payment reminders (no external delivery).
+- [x] Add Help & Support, BIZZ AUTOMATORS privacy policy and device permissions.
+- [x] Verify calculation rules, anonymous isolation, migration schema and public / signed-out page shells, permission actions with simulated camera/location and mobile layout.
+- [ ] Signed-in batch saves, actual balances and stock adjustments await an authorized account; test account creation was declined.
+- [ ] Confirm business-record retention terms before publishing the privacy policy.
