@@ -7,7 +7,7 @@ import { useInventory, formatMoney, stockStatus, type MovementType, type Product
 import { RecordDialog, num, str, type FieldValue } from "@/components/tax/record-dialog";
 import { DetailsDrawer, StatusBadge, SummaryStrip, TaxTable, TaxWorkspace, exportCsv } from "@/components/tax/tax-workspace";
 
-export const Route = createFileRoute("/_authenticated/m/inventory/stock")({ component: StockPage });
+export const Route = createFileRoute("/_authenticated/m/inventory/stock")({ head: () => ({ meta: [{ title: "Stock & Adjustments — Bizz" }, { name: "description", content: "Count, add and remove stock with an audit history." }, { property: "og:title", content: "Stock & Adjustments — Bizz" }, { property: "og:description", content: "Count, add and remove stock with an audit history." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: StockPage });
 
 function StockPage() {
   const { products, movements, metrics, adjustStock } = useInventory();

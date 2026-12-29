@@ -270,6 +270,7 @@ export const MODULE_REGISTRY: ModuleDef[] = [
   {
     key: "crm", name: "Customers & CRM", route: "/m/crm", capability: "customers",
     features: [
+      { key: "crm.balances", name: "Customer balances", route: "/m/crm/balances", capability: "customers" },
       { key: "crm.customers", name: "Customers", route: "/m/crm/customers", capability: "customers" },
       { key: "crm.campaigns", name: "Campaigns", route: "/m/crm/campaigns", capability: "crm_marketing" },
       { key: "crm.channels", name: "Channels", route: "/m/crm/channels", capability: "crm_marketing" },
@@ -282,6 +283,7 @@ export const MODULE_REGISTRY: ModuleDef[] = [
     features: [
       { key: "inventory.products", name: "Products", route: "/m/inventory/products", capability: "products" },
       { key: "inventory.categories", name: "Categories", route: "/m/inventory/categories", capability: "products" },
+      { key: "inventory.expiring", name: "Expiring stock", route: "/m/inventory/expiring", capability: "inventory" },
       { key: "inventory.stock", name: "Stock levels", route: "/m/inventory/stock", capability: "inventory" },
       { key: "inventory.movements", name: "Stock movements", route: "/m/inventory/movements", capability: "inventory" },
       { key: "inventory.overview", name: "Overview", route: "/m/inventory/overview", capability: "inventory" },
