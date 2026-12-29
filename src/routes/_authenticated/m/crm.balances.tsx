@@ -9,6 +9,7 @@ import { ModernDialog } from "@/components/ui/modern-dialog";
 import { getCustomerBalances } from "@/lib/customer-stock.functions";
 import { reminderText } from "@/lib/customer-stock";
 import { formatMoney } from "@/components/inventory/inventory-provider";
+import { IllustrationPanel } from "@/components/context-illustration";
 export const Route = createFileRoute("/_authenticated/m/crm/balances")({
   validateSearch: (s: Record<string, unknown>): { page?: number } => ({
     page: Math.max(1, Number(s.page) || 1),
@@ -54,6 +55,11 @@ function BalancesPage() {
       backTo="/m/crm/customers"
       backLabel="Back to Customers"
     >
+      <IllustrationPanel
+        kind="payments"
+        title="A clearer picture of customer payments"
+        description="Review unpaid invoices, advance credits and your in-app payment reminders in one place."
+      />
       <SummaryStrip
         items={[
           {

@@ -55,3 +55,8 @@
 - [x] Create original customer, inventory, records and support illustrations.
 - [x] Integrate illustrations in shared empty states, Customers and Help.
 - [x] Verify empty-page appearance with empty-response fixtures, existing customer add action, image loading and desktop / phone appearance.
+
+## More page illustrations
+- [x] Create new original illustrations for analytics, customer payments and stock expiry.
+- [x] Add compact illustrated panels to CRM, Reports, Customer Balances and Expiring Stock; expand shared empty-state illustrations.
+- [x] Verify all four illustrated page panels load on desktop and 393px phones with no horizontal overflow; data requests were not validated with a signed-in account.

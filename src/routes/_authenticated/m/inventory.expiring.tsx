@@ -10,6 +10,7 @@ import { TaxWorkspace, TaxTable, StatusBadge } from "@/components/tax/tax-worksp
 import { RecordDialog, num, str } from "@/components/tax/record-dialog";
 import { getStockBatches, saveStockBatch } from "@/lib/customer-stock.functions";
 import { expiryStatus } from "@/lib/customer-stock";
+import { IllustrationPanel } from "@/components/context-illustration";
 export const Route = createFileRoute("/_authenticated/m/inventory/expiring")({
   validateSearch: (s: Record<string, unknown>): { page?: number } => ({
     page: Math.max(1, Number(s.page) || 1),
@@ -61,6 +62,11 @@ function ExpiringPage() {
         </Button>
       }
     >
+      <IllustrationPanel
+        kind="expiry"
+        title="Keep an eye on every expiry date"
+        description="Organise dated batches and review upcoming expiry warnings alongside your stock records."
+      />
       <p className="mb-4 text-sm text-white/70">
         Record batches already included in your stock. Remove expired goods through Stock → Stock
         Out, with reason Expired. Dates within the warning period include today.

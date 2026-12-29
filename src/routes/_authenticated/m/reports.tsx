@@ -4,13 +4,49 @@ import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { money } from "@/lib/format";
+import { ContextIllustration, IllustrationPanel } from "@/components/context-illustration";
 import {
-  BarChart3, TrendingUp, PieChart as PieChartIcon, Package,
-  Home, Scan, Users, MoreHorizontal, ChevronRight, ShoppingCart,
+  BarChart3,
+  TrendingUp,
+  PieChart as PieChartIcon,
+  Package,
+  Home,
+  Scan,
+  Users,
+  MoreHorizontal,
+  ChevronRight,
+  ShoppingCart,
 } from "lucide-react";
-import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, PieChart, Pie, Cell, Legend } from "recharts";
+import {
+  BarChart,
+  Bar,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+} from "recharts";
 
-export const Route = createFileRoute("/_authenticated/m/reports")({ component: Reports });
+export const Route = createFileRoute("/_authenticated/m/reports")({
+  head: () => ({
+    meta: [
+      { title: "Reports — Bizz" },
+      { name: "description", content: "Review business sales, expenses and product reports." },
+      { property: "og:title", content: "Reports — Bizz" },
+      {
+        property: "og:description",
+        content: "Review business sales, expenses and product reports.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: Reports,
+});
 
 function Reports() {
   const navigate = useNavigate();
@@ -27,32 +63,51 @@ function Reports() {
       const now = new Date();
       for (let i = 5; i >= 0; i--) {
         const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        months.push({ month: d.toLocaleDateString("en-GB", { month: "short", year: "2-digit" }), sales: 0, expenses: 0 });
+        months.push({
+          month: d.toLocaleDateString("en-GB", { month: "short", year: "2-digit" }),
+          sales: 0,
+          expenses: 0,
+        });
       }
       (sales.data ?? []).forEach((s) => {
         const d = new Date(s.created_at);
         const k = d.toLocaleDateString("en-GB", { month: "short", year: "2-digit" });
-        const b = months.find((x) => x.month === k); if (b) b.sales += Number(s.total);
+        const b = months.find((x) => x.month === k);
+        if (b) b.sales += Number(s.total);
       });
       (expenses.data ?? []).forEach((e: any) => {
         if (e.status === "Pending") return; // unconfirmed recurring occurrences are not actual spend yet
         const d = new Date(`${e.date}T00:00:00`);
         const k = d.toLocaleDateString("en-GB", { month: "short", year: "2-digit" });
-        const b = months.find((x) => x.month === k); if (b) b.expenses += Number(e.amount);
+        const b = months.find((x) => x.month === k);
+        if (b) b.expenses += Number(e.amount);
       });
       const methodAgg: Record<string, number> = {};
-      (sales.data ?? []).forEach((s) => { methodAgg[s.payment_method] = (methodAgg[s.payment_method] ?? 0) + Number(s.total); });
-      const methods = Object.entries(methodAgg).map(([name, value]) => ({ name: name.replace("_"," "), value }));
+      (sales.data ?? []).forEach((s) => {
+        methodAgg[s.payment_method] = (methodAgg[s.payment_method] ?? 0) + Number(s.total);
+      });
+      const methods = Object.entries(methodAgg).map(([name, value]) => ({
+        name: name.replace("_", " "),
+        value,
+      }));
       const prodAgg: Record<string, number> = {};
-      (saleItems.data ?? []).forEach((it: any) => { prodAgg[it.product_name] = (prodAgg[it.product_name] ?? 0) + Number(it.line_total); });
-      const topProducts = Object.entries(prodAgg).sort((a,b) => b[1] - a[1]).slice(0, 8).map(([name, total]) => ({ name, total }));
+      (saleItems.data ?? []).forEach((it: any) => {
+        prodAgg[it.product_name] = (prodAgg[it.product_name] ?? 0) + Number(it.line_total);
+      });
+      const topProducts = Object.entries(prodAgg)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([name, total]) => ({ name, total }));
       const catAgg: Record<string, number> = {};
       (expenses.data ?? []).forEach((e: any) => {
         if (e.status === "Pending") return;
         const k = e.category || "Uncategorised";
         catAgg[k] = (catAgg[k] ?? 0) + Number(e.amount);
       });
-      const expenseCategories = Object.entries(catAgg).sort((a,b) => b[1] - a[1]).slice(0, 8).map(([name, total]) => ({ name, total }));
+      const expenseCategories = Object.entries(catAgg)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([name, total]) => ({ name, total }));
       return { months, methods, topProducts, expenseCategories };
     },
   });
@@ -67,15 +122,20 @@ function Reports() {
   ];
 
   const moreItems = [
-    { label: "Monthly Business Performance", icon: TrendingUp, onClick: () => navigate({ to: "/m/business-performance" }) },
-    { label: "Customer Analysis", icon: Users, onClick: () => navigate({ to: "/m/crm/analytics", search: { days: 30 } }) },
+    {
+      label: "Monthly Business Performance",
+      icon: TrendingUp,
+      onClick: () => navigate({ to: "/m/business-performance" }),
+    },
+    {
+      label: "Customer Analysis",
+      icon: Users,
+      onClick: () => navigate({ to: "/m/crm/analytics", search: { days: 30 } }),
+    },
   ];
 
-
   return (
-    <div
-      className="relative -m-6 min-h-[calc(100vh-4rem)] overflow-hidden text-white"
-    >
+    <div className="relative -m-6 min-h-[calc(100vh-4rem)] overflow-hidden text-white">
       <div className="mx-auto max-w-md md:max-w-6xl px-5 md:px-10 pb-28 md:pb-12 pt-6 md:pt-10">
         {/* Header */}
         <div className="flex items-center gap-3">
@@ -88,6 +148,13 @@ function Reports() {
           </div>
         </div>
 
+        <div className="mt-6">
+          <IllustrationPanel
+            kind="analytics"
+            title="Turn your records into insights"
+            description="Explore sales, expenses and product performance using your existing business records."
+          />
+        </div>
         {/* Main Cards - Icon Only - Glass Effect */}
         <div className="mt-8 md:mt-12 grid grid-cols-4 gap-4 md:gap-8">
           {cards.map((c) => (
@@ -99,7 +166,9 @@ function Reports() {
               <div className="grid h-16 w-16 md:h-28 md:w-28 place-items-center rounded-2xl md:rounded-3xl border border-amber-300/30 bg-amber-400/15 backdrop-blur-xl transition group-hover:bg-amber-400/25 group-hover:shadow-lg group-hover:shadow-amber-400/20">
                 <c.icon className="h-6 w-6 md:h-10 md:w-10 text-amber-400" />
               </div>
-              <span className="text-center text-[11px] md:text-sm font-semibold text-white">{c.label}</span>
+              <span className="text-center text-[11px] md:text-sm font-semibold text-white">
+                {c.label}
+              </span>
             </button>
           ))}
         </div>
@@ -139,10 +208,13 @@ function Reports() {
             </div>
             <div>
               <h3 className="font-display text-lg font-bold text-white">
-                {view === "sales" ? "Sales — last 6 months"
-                  : view === "expenses" ? "Expenses — last 6 months"
-                  : view === "methods" ? "Revenue by payment method"
-                  : "Top products by revenue"}
+                {view === "sales"
+                  ? "Sales — last 6 months"
+                  : view === "expenses"
+                    ? "Expenses — last 6 months"
+                    : view === "methods"
+                      ? "Revenue by payment method"
+                      : "Top products by revenue"}
               </h3>
               <p className="text-xs text-white/70">Live figures from your records</p>
             </div>
@@ -150,12 +222,23 @@ function Reports() {
 
           <div className="mt-4 h-64">
             {view === "methods" ? (
-              (data?.methods.length ?? 0) === 0 ? <Empty /> : (
+              (data?.methods.length ?? 0) === 0 ? (
+                <Empty />
+              ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={data?.methods ?? []} dataKey="value" nameKey="name" outerRadius={90} label>
+                    <Pie
+                      data={data?.methods ?? []}
+                      dataKey="value"
+                      nameKey="name"
+                      outerRadius={90}
+                      label
+                    >
                       {(data?.methods ?? []).map((_, i) => (
-                        <Cell key={i} fill={["#fbbf24", "#38bdf8", "#34d399", "#f472b6", "#a78bfa"][i % 5]} />
+                        <Cell
+                          key={i}
+                          fill={["#fbbf24", "#38bdf8", "#34d399", "#f472b6", "#a78bfa"][i % 5]}
+                        />
                       ))}
                     </Pie>
                     <Tooltip formatter={(v: any) => money(Number(v))} />
@@ -164,7 +247,9 @@ function Reports() {
                 </ResponsiveContainer>
               )
             ) : view === "products" ? (
-              (data?.topProducts.length ?? 0) === 0 ? <Empty /> : (
+              (data?.topProducts.length ?? 0) === 0 ? (
+                <Empty />
+              ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data?.topProducts ?? []}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
@@ -200,14 +285,16 @@ function Reports() {
             )}
           </div>
         </div>
-
       </div>
-
     </div>
   );
 }
 
-
 function Empty() {
-  return <div className="grid h-full place-items-center text-sm text-white/55">No data recorded yet.</div>;
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-white/55">
+      <ContextIllustration kind="analytics" className="!max-w-48" />
+      <p>No data recorded yet.</p>
+    </div>
+  );
 }
