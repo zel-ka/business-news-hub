@@ -1,3 +1,4 @@
+import { ContextIllustration, illustrationFor } from "@/components/context-illustration";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import * as XLSX from "xlsx";
@@ -147,13 +148,11 @@ export function StatusBadge({ value }: { value: string }) {
 /* ------------------------------- empty state ------------------------------ */
 
 export function TaxEmptyState({
-  title, description, icon: Icon, actionLabel, onAction,
+  title, description, actionLabel, onAction,
 }: { title: string; description: string; icon: LucideIcon; actionLabel?: string; onAction?: () => void }) {
   return (
     <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.03] px-6 py-12 text-center">
-      <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-white/15 bg-white/10">
-        <Icon className="h-5 w-5 text-white/70" />
-      </div>
+      <ContextIllustration kind={illustrationFor(title)} priority />
       <h3 className="mt-4 font-display text-base font-semibold text-white">{title}</h3>
       <p className="mx-auto mt-1.5 max-w-sm text-sm text-white/55">{description}</p>
       {actionLabel && onAction ? (

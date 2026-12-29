@@ -1,3 +1,4 @@
+import { ContextIllustration } from "@/components/context-illustration";
 import { createFileRoute, useNavigate, useSearch, Link } from "@tanstack/react-router";
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -163,12 +164,7 @@ function CustomersPage() {
 
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-16 text-center md:py-24">
-              <div className="relative grid h-40 w-40 place-items-center rounded-full bg-white/[0.04]">
-                <Users className="h-20 w-20 text-white/30" />
-                <span className="absolute bottom-4 right-6 grid h-9 w-9 place-items-center rounded-full border-2 border-amber-400 text-amber-400">
-                  <Plus className="h-4 w-4" />
-                </span>
-              </div>
+              <ContextIllustration kind={customers.length === 0 ? "customers" : "records"} priority className="max-w-80" />
               <h2 className="mt-6 font-display text-2xl font-bold text-white">
                 {customers.length === 0 ? "No customers yet" : "No matching customers"}
               </h2>

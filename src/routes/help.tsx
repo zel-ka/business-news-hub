@@ -1,3 +1,4 @@
+import { ContextIllustration } from "@/components/context-illustration";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/help")({
@@ -19,8 +20,18 @@ export const Route = createFileRoute("/help")({
 function Help() {
   return (
     <main className="mx-auto min-h-screen max-w-3xl px-5 py-12">
-      <h1 className="font-display text-3xl font-bold">Help & Support</h1>
-      <p className="my-4 text-muted-foreground">Bizz business management help.</p>
+      <div className="mb-8 grid items-center gap-6 rounded-3xl border border-border bg-card p-6 sm:grid-cols-[1fr_220px]">
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
+            Here to help
+          </p>
+          <h1 className="font-display text-3xl font-bold">Help & Support</h1>
+          <p className="mt-3 text-muted-foreground">
+            Clear guidance for your everyday business tasks.
+          </p>
+        </div>
+        <ContextIllustration kind="support" priority />
+      </div>
       <div className="space-y-4">
         {[
           [

@@ -52,6 +52,6 @@
 - [ ] Confirm business-record retention terms before publishing the privacy policy.
 
 ## Contextual illustrations
-- [ ] Create original customer, inventory, records and support illustrations.
-- [ ] Integrate illustrations in shared empty states, Customers and Help.
-- [ ] Verify empty-page appearance and existing actions on desktop and phone.
+- [x] Create original customer, inventory, records and support illustrations.
+- [x] Integrate illustrations in shared empty states, Customers and Help.
+- [x] Verify empty-page appearance with empty-response fixtures, existing customer add action, image loading and desktop / phone appearance.

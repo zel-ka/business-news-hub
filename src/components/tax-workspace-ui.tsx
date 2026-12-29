@@ -1,3 +1,4 @@
+import { ContextIllustration, illustrationFor } from "@/components/context-illustration";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
@@ -91,12 +92,10 @@ export function ProgressBar({ label, value, tone = "emerald" }: { label: string;
   );
 }
 
-export function EmptyState({ title, description, icon: Icon, action }: { title: string; description: string; icon: LucideIcon; action?: ReactNode }) {
+export function EmptyState({ title, description, action }: { title: string; description: string; icon: LucideIcon; action?: ReactNode }) {
   return (
     <div className="rounded-3xl border border-dashed border-white/20 bg-black/20 p-8 text-center">
-      <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-white/15 bg-white/10">
-        <Icon className="h-6 w-6 text-white/80" />
-      </div>
+      <ContextIllustration kind={illustrationFor(title)} priority />
       <h3 className="mt-4 font-display text-lg font-semibold text-white">{title}</h3>
       <p className="mx-auto mt-2 max-w-md text-sm text-white/65">{description}</p>
       {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
