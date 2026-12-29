@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as HelpRouteImport } from './routes/help'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedMAdminRouteImport } from './routes/_authenticated/m/admin'
 import { Route as AuthenticatedMBusinessPerformanceRouteImport } from './routes/_authenticated/m/business-performance'
@@ -35,6 +37,7 @@ import { Route as AuthenticatedMComplianceProfileRouteImport } from './routes/_a
 import { Route as AuthenticatedMComplianceReportsRouteImport } from './routes/_authenticated/m/compliance.reports'
 import { Route as AuthenticatedMCrmIndexRouteImport } from './routes/_authenticated/m/crm.index'
 import { Route as AuthenticatedMCrmAnalyticsRouteImport } from './routes/_authenticated/m/crm.analytics'
+import { Route as AuthenticatedMCrmBalancesRouteImport } from './routes/_authenticated/m/crm.balances'
 import { Route as AuthenticatedMCrmCampaignsRouteImport } from './routes/_authenticated/m/crm.campaigns'
 import { Route as AuthenticatedMCrmChannelsRouteImport } from './routes/_authenticated/m/crm.channels'
 import { Route as AuthenticatedMCrmCustomersRouteImport } from './routes/_authenticated/m/crm.customers'
@@ -54,6 +57,7 @@ import { Route as AuthenticatedMFinancePaymentsRouteImport } from './routes/_aut
 import { Route as AuthenticatedMFinanceReportsRouteImport } from './routes/_authenticated/m/finance.reports'
 import { Route as AuthenticatedMFinanceTransfersRouteImport } from './routes/_authenticated/m/finance.transfers'
 import { Route as AuthenticatedMInventoryCategoriesRouteImport } from './routes/_authenticated/m/inventory.categories'
+import { Route as AuthenticatedMInventoryExpiringRouteImport } from './routes/_authenticated/m/inventory.expiring'
 import { Route as AuthenticatedMInventoryMovementsRouteImport } from './routes/_authenticated/m/inventory.movements'
 import { Route as AuthenticatedMInventoryOverviewRouteImport } from './routes/_authenticated/m/inventory.overview'
 import { Route as AuthenticatedMInventoryProductsRouteImport } from './routes/_authenticated/m/inventory.products'
@@ -95,6 +99,16 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -225,6 +239,12 @@ const AuthenticatedMCrmAnalyticsRoute =
     path: '/analytics',
     getParentRoute: () => AuthenticatedMCrmRoute,
   } as any)
+const AuthenticatedMCrmBalancesRoute =
+  AuthenticatedMCrmBalancesRouteImport.update({
+    id: '/balances',
+    path: '/balances',
+    getParentRoute: () => AuthenticatedMCrmRoute,
+  } as any)
 const AuthenticatedMCrmCampaignsRoute =
   AuthenticatedMCrmCampaignsRouteImport.update({
     id: '/campaigns',
@@ -336,6 +356,12 @@ const AuthenticatedMInventoryCategoriesRoute =
   AuthenticatedMInventoryCategoriesRouteImport.update({
     id: '/categories',
     path: '/categories',
+    getParentRoute: () => AuthenticatedMInventoryRoute,
+  } as any)
+const AuthenticatedMInventoryExpiringRoute =
+  AuthenticatedMInventoryExpiringRouteImport.update({
+    id: '/expiring',
+    path: '/expiring',
     getParentRoute: () => AuthenticatedMInventoryRoute,
   } as any)
 const AuthenticatedMInventoryMovementsRoute =
@@ -505,6 +531,8 @@ const AuthenticatedMCrmCustomersIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/help': typeof HelpRoute
+  '/privacy': typeof PrivacyRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/m/admin': typeof AuthenticatedMAdminRouteWithChildren
   '/m/business-performance': typeof AuthenticatedMBusinessPerformanceRoute
@@ -526,6 +554,7 @@ export interface FileRoutesByFullPath {
   '/m/compliance/profile': typeof AuthenticatedMComplianceProfileRoute
   '/m/compliance/reports': typeof AuthenticatedMComplianceReportsRoute
   '/m/crm/analytics': typeof AuthenticatedMCrmAnalyticsRoute
+  '/m/crm/balances': typeof AuthenticatedMCrmBalancesRoute
   '/m/crm/campaigns': typeof AuthenticatedMCrmCampaignsRoute
   '/m/crm/channels': typeof AuthenticatedMCrmChannelsRoute
   '/m/crm/customers': typeof AuthenticatedMCrmCustomersRouteWithChildren
@@ -545,6 +574,7 @@ export interface FileRoutesByFullPath {
   '/m/finance/reports': typeof AuthenticatedMFinanceReportsRoute
   '/m/finance/transfers': typeof AuthenticatedMFinanceTransfersRoute
   '/m/inventory/categories': typeof AuthenticatedMInventoryCategoriesRoute
+  '/m/inventory/expiring': typeof AuthenticatedMInventoryExpiringRoute
   '/m/inventory/movements': typeof AuthenticatedMInventoryMovementsRoute
   '/m/inventory/overview': typeof AuthenticatedMInventoryOverviewRoute
   '/m/inventory/products': typeof AuthenticatedMInventoryProductsRoute
@@ -579,6 +609,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/help': typeof HelpRoute
+  '/privacy': typeof PrivacyRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/m/admin': typeof AuthenticatedMAdminRouteWithChildren
   '/m/business-performance': typeof AuthenticatedMBusinessPerformanceRoute
@@ -598,6 +630,7 @@ export interface FileRoutesByTo {
   '/m/compliance/profile': typeof AuthenticatedMComplianceProfileRoute
   '/m/compliance/reports': typeof AuthenticatedMComplianceReportsRoute
   '/m/crm/analytics': typeof AuthenticatedMCrmAnalyticsRoute
+  '/m/crm/balances': typeof AuthenticatedMCrmBalancesRoute
   '/m/crm/campaigns': typeof AuthenticatedMCrmCampaignsRoute
   '/m/crm/channels': typeof AuthenticatedMCrmChannelsRoute
   '/m/crm/customers': typeof AuthenticatedMCrmCustomersRouteWithChildren
@@ -617,6 +650,7 @@ export interface FileRoutesByTo {
   '/m/finance/reports': typeof AuthenticatedMFinanceReportsRoute
   '/m/finance/transfers': typeof AuthenticatedMFinanceTransfersRoute
   '/m/inventory/categories': typeof AuthenticatedMInventoryCategoriesRoute
+  '/m/inventory/expiring': typeof AuthenticatedMInventoryExpiringRoute
   '/m/inventory/movements': typeof AuthenticatedMInventoryMovementsRoute
   '/m/inventory/overview': typeof AuthenticatedMInventoryOverviewRoute
   '/m/inventory/products': typeof AuthenticatedMInventoryProductsRoute
@@ -653,6 +687,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/help': typeof HelpRoute
+  '/privacy': typeof PrivacyRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/m/admin': typeof AuthenticatedMAdminRouteWithChildren
   '/_authenticated/m/business-performance': typeof AuthenticatedMBusinessPerformanceRoute
@@ -674,6 +710,7 @@ export interface FileRoutesById {
   '/_authenticated/m/compliance/profile': typeof AuthenticatedMComplianceProfileRoute
   '/_authenticated/m/compliance/reports': typeof AuthenticatedMComplianceReportsRoute
   '/_authenticated/m/crm/analytics': typeof AuthenticatedMCrmAnalyticsRoute
+  '/_authenticated/m/crm/balances': typeof AuthenticatedMCrmBalancesRoute
   '/_authenticated/m/crm/campaigns': typeof AuthenticatedMCrmCampaignsRoute
   '/_authenticated/m/crm/channels': typeof AuthenticatedMCrmChannelsRoute
   '/_authenticated/m/crm/customers': typeof AuthenticatedMCrmCustomersRouteWithChildren
@@ -693,6 +730,7 @@ export interface FileRoutesById {
   '/_authenticated/m/finance/reports': typeof AuthenticatedMFinanceReportsRoute
   '/_authenticated/m/finance/transfers': typeof AuthenticatedMFinanceTransfersRoute
   '/_authenticated/m/inventory/categories': typeof AuthenticatedMInventoryCategoriesRoute
+  '/_authenticated/m/inventory/expiring': typeof AuthenticatedMInventoryExpiringRoute
   '/_authenticated/m/inventory/movements': typeof AuthenticatedMInventoryMovementsRoute
   '/_authenticated/m/inventory/overview': typeof AuthenticatedMInventoryOverviewRoute
   '/_authenticated/m/inventory/products': typeof AuthenticatedMInventoryProductsRoute
@@ -729,6 +767,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/help'
+    | '/privacy'
     | '/dashboard'
     | '/m/admin'
     | '/m/business-performance'
@@ -750,6 +790,7 @@ export interface FileRouteTypes {
     | '/m/compliance/profile'
     | '/m/compliance/reports'
     | '/m/crm/analytics'
+    | '/m/crm/balances'
     | '/m/crm/campaigns'
     | '/m/crm/channels'
     | '/m/crm/customers'
@@ -769,6 +810,7 @@ export interface FileRouteTypes {
     | '/m/finance/reports'
     | '/m/finance/transfers'
     | '/m/inventory/categories'
+    | '/m/inventory/expiring'
     | '/m/inventory/movements'
     | '/m/inventory/overview'
     | '/m/inventory/products'
@@ -803,6 +845,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/help'
+    | '/privacy'
     | '/dashboard'
     | '/m/admin'
     | '/m/business-performance'
@@ -822,6 +866,7 @@ export interface FileRouteTypes {
     | '/m/compliance/profile'
     | '/m/compliance/reports'
     | '/m/crm/analytics'
+    | '/m/crm/balances'
     | '/m/crm/campaigns'
     | '/m/crm/channels'
     | '/m/crm/customers'
@@ -841,6 +886,7 @@ export interface FileRouteTypes {
     | '/m/finance/reports'
     | '/m/finance/transfers'
     | '/m/inventory/categories'
+    | '/m/inventory/expiring'
     | '/m/inventory/movements'
     | '/m/inventory/overview'
     | '/m/inventory/products'
@@ -876,6 +922,8 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/help'
+    | '/privacy'
     | '/_authenticated/dashboard'
     | '/_authenticated/m/admin'
     | '/_authenticated/m/business-performance'
@@ -897,6 +945,7 @@ export interface FileRouteTypes {
     | '/_authenticated/m/compliance/profile'
     | '/_authenticated/m/compliance/reports'
     | '/_authenticated/m/crm/analytics'
+    | '/_authenticated/m/crm/balances'
     | '/_authenticated/m/crm/campaigns'
     | '/_authenticated/m/crm/channels'
     | '/_authenticated/m/crm/customers'
@@ -916,6 +965,7 @@ export interface FileRouteTypes {
     | '/_authenticated/m/finance/reports'
     | '/_authenticated/m/finance/transfers'
     | '/_authenticated/m/inventory/categories'
+    | '/_authenticated/m/inventory/expiring'
     | '/_authenticated/m/inventory/movements'
     | '/_authenticated/m/inventory/overview'
     | '/_authenticated/m/inventory/products'
@@ -952,6 +1002,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  HelpRoute: typeof HelpRoute
+  PrivacyRoute: typeof PrivacyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -975,6 +1027,20 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/dashboard': {
@@ -1138,6 +1204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMCrmAnalyticsRouteImport
       parentRoute: typeof AuthenticatedMCrmRoute
     }
+    '/_authenticated/m/crm/balances': {
+      id: '/_authenticated/m/crm/balances'
+      path: '/balances'
+      fullPath: '/m/crm/balances'
+      preLoaderRoute: typeof AuthenticatedMCrmBalancesRouteImport
+      parentRoute: typeof AuthenticatedMCrmRoute
+    }
     '/_authenticated/m/crm/campaigns': {
       id: '/_authenticated/m/crm/campaigns'
       path: '/campaigns'
@@ -1269,6 +1342,13 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/m/inventory/categories'
       preLoaderRoute: typeof AuthenticatedMInventoryCategoriesRouteImport
+      parentRoute: typeof AuthenticatedMInventoryRoute
+    }
+    '/_authenticated/m/inventory/expiring': {
+      id: '/_authenticated/m/inventory/expiring'
+      path: '/expiring'
+      fullPath: '/m/inventory/expiring'
+      preLoaderRoute: typeof AuthenticatedMInventoryExpiringRouteImport
       parentRoute: typeof AuthenticatedMInventoryRoute
     }
     '/_authenticated/m/inventory/movements': {
@@ -1529,6 +1609,7 @@ const AuthenticatedMCrmCustomersRouteWithChildren =
 
 interface AuthenticatedMCrmRouteChildren {
   AuthenticatedMCrmAnalyticsRoute: typeof AuthenticatedMCrmAnalyticsRoute
+  AuthenticatedMCrmBalancesRoute: typeof AuthenticatedMCrmBalancesRoute
   AuthenticatedMCrmCampaignsRoute: typeof AuthenticatedMCrmCampaignsRoute
   AuthenticatedMCrmChannelsRoute: typeof AuthenticatedMCrmChannelsRoute
   AuthenticatedMCrmCustomersRoute: typeof AuthenticatedMCrmCustomersRouteWithChildren
@@ -1538,6 +1619,7 @@ interface AuthenticatedMCrmRouteChildren {
 
 const AuthenticatedMCrmRouteChildren: AuthenticatedMCrmRouteChildren = {
   AuthenticatedMCrmAnalyticsRoute: AuthenticatedMCrmAnalyticsRoute,
+  AuthenticatedMCrmBalancesRoute: AuthenticatedMCrmBalancesRoute,
   AuthenticatedMCrmCampaignsRoute: AuthenticatedMCrmCampaignsRoute,
   AuthenticatedMCrmChannelsRoute: AuthenticatedMCrmChannelsRoute,
   AuthenticatedMCrmCustomersRoute: AuthenticatedMCrmCustomersRouteWithChildren,
@@ -1606,6 +1688,7 @@ const AuthenticatedMFinanceRouteWithChildren =
 
 interface AuthenticatedMInventoryRouteChildren {
   AuthenticatedMInventoryCategoriesRoute: typeof AuthenticatedMInventoryCategoriesRoute
+  AuthenticatedMInventoryExpiringRoute: typeof AuthenticatedMInventoryExpiringRoute
   AuthenticatedMInventoryMovementsRoute: typeof AuthenticatedMInventoryMovementsRoute
   AuthenticatedMInventoryOverviewRoute: typeof AuthenticatedMInventoryOverviewRoute
   AuthenticatedMInventoryProductsRoute: typeof AuthenticatedMInventoryProductsRoute
@@ -1620,6 +1703,7 @@ const AuthenticatedMInventoryRouteChildren: AuthenticatedMInventoryRouteChildren
   {
     AuthenticatedMInventoryCategoriesRoute:
       AuthenticatedMInventoryCategoriesRoute,
+    AuthenticatedMInventoryExpiringRoute: AuthenticatedMInventoryExpiringRoute,
     AuthenticatedMInventoryMovementsRoute:
       AuthenticatedMInventoryMovementsRoute,
     AuthenticatedMInventoryOverviewRoute: AuthenticatedMInventoryOverviewRoute,
@@ -1732,6 +1816,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  HelpRoute: HelpRoute,
+  PrivacyRoute: PrivacyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

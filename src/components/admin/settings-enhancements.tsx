@@ -1,3 +1,4 @@
+import { DevicePermissions } from "./device-permissions";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -152,19 +153,20 @@ export function SettingsEnhancements() {
     <Section title="Stock alerts" icon={Package}>
       <div className="grid gap-4 sm:grid-cols-3"><TextField label="Global low-stock threshold" type="number" value={stock.lowStock} onChange={(v) => setStock((p) => ({ ...p, lowStock: Number(v) }))} /><TextField label="Global out-of-stock threshold" type="number" value={stock.outOfStock} onChange={(v) => setStock((p) => ({ ...p, outOfStock: Number(v) }))} /><TextField label="Expiry warning days" type="number" value={stock.expiryDays} onChange={(v) => setStock((p) => ({ ...p, expiryDays: Number(v) }))} /></div>
       <div className="mt-4 grid gap-3 sm:grid-cols-3"><Toggle label="Low-stock warnings" checked={stock.lowEnabled} onChange={(lowEnabled) => setStock((p) => ({ ...p, lowEnabled }))} /><Toggle label="Out-of-stock warnings" checked={stock.outEnabled} onChange={(outEnabled) => setStock((p) => ({ ...p, outEnabled }))} /><Toggle label="Expiry warnings" checked={stock.expiryEnabled} onChange={(expiryEnabled) => setStock((p) => ({ ...p, expiryEnabled }))} /></div>
-      <p className="mt-3 text-xs text-white/50">Expiry preferences are saved, but expiry alerts require dated stock batches, which are not recorded by the current inventory.</p>
+      <p className="mt-3 text-xs text-white/50">Expiry warning periods apply to dated batches in Inventory → Expiring Stock.</p>
       <div className="mt-4 flex justify-end"><Button className={PRIMARY} disabled={preferencesMutation.isPending} onClick={() => saveSection("stock")}>Save stock settings</Button></div>
       <ProductAlerts stock={query.data?.stock ?? stock} />
     </Section>
     <Section title="Customize form fields" icon={Package}>
-      <p className="text-sm text-white/70">Product fields are managed by the existing Inventory form. Field visibility controls are not connected yet.</p>
+      <p className="text-sm text-white/70">Expiry dates and batch numbers are recorded in Inventory → Expiring Stock. Product field visibility controls are not connected yet.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">{["Expiry date field", "Batch number field", "Barcode field"].map((label) => <Toggle key={label} label={label} checked={false} disabled onChange={() => {}} />)}</div>
     </Section>
     </div>}
     {selectedSection.id === "customers" && <div className="space-y-5">
     <h2 id="settings-group-3" className="scroll-mt-6 font-display text-lg text-white">Customers & notifications</h2>
     <Section title="Payment reminders" icon={Bell}>
-      <p className="text-sm text-white/70">Automated overdue reminders and WhatsApp/SMS delivery are not connected. Existing customer credit records remain unchanged.</p>
+      <Button variant="outline" asChild><Link to="/m/crm/balances">Customer balances & reminders</Link></Button>
+      <p className="text-sm text-white/70">View outstanding customer payments and overdue reminders inside the app. No external messages are sent; background push is not connected.</p>
     </Section>
     <Section title="Notifications & offers · Owner alerts" icon={Bell}>
       <div className="grid gap-3 sm:grid-cols-2">{([ ["system", "System notifications"], ["updates", "Product updates"], ["offers", "Promotional news"], ["dailySummary", "Daily evening sales summary"], ["criticalStock", "Critical stock alerts"] ] as const).map(([key,label]) => <Toggle key={key} label={label} checked={notifications[key]} onChange={(v) => setNotifications((p) => ({ ...p, [key]: v }))} />)}<Toggle label="Unsynced device warnings" checked={notifications.unsyncedDevices} onChange={(unsyncedDevices) => setNotifications((p) => ({ ...p, unsyncedDevices }))} /></div>
@@ -187,11 +189,11 @@ export function SettingsEnhancements() {
     <Section title="Account & privacy" icon={Shield}>
       <Toggle label="App Lock (PIN / Biometrics)" checked={false} disabled onChange={() => {}} />
       <p className="mt-3 text-sm text-white/70">App Lock and a signed-in devices list are not connected. Use Sign out of all devices below to revoke other account sessions.</p>
-      <p className="mt-2 text-xs text-white/50">App permissions: no camera, microphone or location access is requested by Settings.</p>
+      <DevicePermissions />
     </Section>
     <Section title="Support & app" icon={CircleHelp}>
       <Button variant="outline" asChild><a href="https://wa.me/255752519974" target="_blank" rel="noopener noreferrer">Help & Support on WhatsApp</a></Button>
-      <p className="mt-2 text-sm text-white/70">Privacy Policy: no policy has been supplied.</p>
+      <div className="mt-3 flex gap-3"><Button variant="outline" asChild><Link to="/help">Help & Support</Link></Button><Button variant="outline" asChild><Link to="/privacy">Privacy Policy</Link></Button></div>
       <p className="mt-2 text-xs text-white/50">App: Bizz · Version / build: not configured</p>
     </Section>
     </div>}

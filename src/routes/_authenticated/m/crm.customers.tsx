@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch, Link } from "@tanstack/react-router";
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -126,6 +126,7 @@ function CustomersPage() {
       }
     >
       <>
+          <Link to="/m/crm/balances" className="mb-4 inline-flex rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm font-semibold text-amber-400">Customer Balances · Owing & Customers owe you</Link>
 
           <div className="flex flex-col gap-3 lg:flex-row">
             <div className="relative flex-1">

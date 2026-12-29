@@ -57,6 +57,13 @@
       "when": 1798538576493,
       "tag": "0007_restore_bizz_private_file_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798539262035,
+      "tag": "0008_inventory_customer_tools",
+      "breakpoints": true
     }
   ]
 }

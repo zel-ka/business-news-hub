@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import {
   Package, Tags, Truck, ShoppingBag, ArrowLeftRight, Warehouse,
-  ChevronRight, BarChart3, Boxes,
+  ChevronRight, BarChart3, Boxes, CalendarClock,
 } from "lucide-react";
 import { InventoryProvider } from "@/components/inventory/inventory-provider";
 import { useScopedItems } from "@/components/scope-guard";
@@ -31,6 +31,7 @@ function InventoryOverview() {
 
   const moreItems = useScopedItems([
     { label: "Categories", icon: Tags, to: "/m/inventory/categories" },
+    { label: "Expiring Stock", icon: CalendarClock, to: "/m/inventory/expiring" },
     { label: "Stock Movement", icon: ArrowLeftRight, to: "/m/inventory/movements" },
     { label: "Transfers", icon: Truck, to: "/m/inventory/transfers" },
     { label: "Warehouses", icon: Warehouse, to: "/m/inventory/warehouses" },

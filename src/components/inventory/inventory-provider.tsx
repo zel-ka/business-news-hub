@@ -312,27 +312,14 @@ export function InventoryProvider({ children }: { children: ReactNode }) {
 
   const adjustStock = useCallback(
     async (input: { productId: string; type: MovementType; quantity: number; notes?: string; reference?: string }) => {
-      const product = products.find((row) => row.id === input.productId);
-      if (!product) return;
-      const delta =
-        input.type === "Stock Out" ? -Math.abs(input.quantity)
-          : input.type === "Adjustment" ? input.quantity
-            : Math.abs(input.quantity);
-      const next = input.type === "Adjustment" && input.reference === "set"
-        ? input.quantity
-        : Math.max(0, product.stockQuantity + delta);
-      await supabase.from("products").update({ stock_quantity: next } as any).eq("id", product.id);
-      await logMovement({
-        productId: product.id,
-        productName: product.name,
-        type: input.type,
-        quantity: input.type === "Adjustment" && input.reference === "set" ? next - product.stockQuantity : delta,
-        reference: input.reference,
-        notes: input.notes,
+      const { error } = await supabase.rpc("record_stock_adjustment", {
+        _product_id: input.productId, _type: input.type, _quantity: input.quantity,
+        _notes: input.notes ?? "",
       });
+      if (error) throw new Error(error.message);
       await refresh();
     },
-    [products, logMovement, refresh],
+    [refresh],
   );
 
   const savePurchase = useCallback(

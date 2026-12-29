@@ -47,3 +47,4 @@
 - [ ] Show customer balances and manual payment reminders.
 - [ ] Add Help & Support, privacy policy and device permissions.
 - [ ] Verify rules, security and screens.
+- [ ] Use in-app owner payment reminders instead of WhatsApp, per the user's updated choice.

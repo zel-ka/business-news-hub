@@ -2482,6 +2482,45 @@ export type Database = {
           },
         ]
       }
+      stock_batches: {
+        Row: {
+          batch_number: string
+          created_at: string
+          expiry_date: string
+          id: string
+          product_id: string
+          quantity: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_number: string
+          created_at?: string
+          expiry_date: string
+          id?: string
+          product_id: string
+          quantity?: number
+          user_id?: string
+        }
+        Update: {
+          batch_number?: string
+          created_at?: string
+          expiry_date?: string
+          id?: string
+          product_id?: string
+          quantity?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_batches_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stock_movements: {
         Row: {
           created_at: string
@@ -3166,6 +3205,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      customer_balances: { Args: { _offset?: number }; Returns: Json }
       deactivate_own_account: { Args: { _user_id: string }; Returns: undefined }
       has_capability: {
         Args: { _business_id: string; _capability: string }
@@ -3186,6 +3226,15 @@ export type Database = {
       owner_alert_metrics: {
         Args: { _day: string; _low: number; _out: number }
         Returns: Json
+      }
+      record_stock_adjustment: {
+        Args: {
+          _notes: string
+          _product_id: string
+          _quantity: number
+          _type: string
+        }
+        Returns: number
       }
       reset_account_transactions: {
         Args: { _user_id: string }

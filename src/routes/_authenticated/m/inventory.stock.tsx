@@ -27,13 +27,12 @@ function StockPage() {
       quantity: num(value.quantity),
       notes,
       reference: type === "Adjustment" ? "set" : undefined,
-    });
-    toast.success(`${type} recorded for ${target.name}`);
+    }).then(() => toast.success(`${type} recorded for ${target.name}`)).catch((error: Error) => toast.error(error.message));
   };
 
   return (
     <TaxWorkspace
-      title="Stock"
+      title="Stock & Adjustments"
       subtitle="One source of truth: stock changes only through purchases, sales, returns and adjustments"
       icon={Boxes}
       backTo="/m/inventory"
