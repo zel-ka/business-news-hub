@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import {
-  ShoppingCart, FileText, Receipt, RotateCcw, History, Wallet, ClipboardList,
+  ShoppingCart, FileText, Receipt, RotateCcw, History, Wallet, ClipboardList, Calculator,
   ChevronRight, BarChart3,
 } from "lucide-react";
 import { SalesProvider } from "@/components/sales/sales-provider";
@@ -27,6 +27,7 @@ function SalesOverview() {
     { label: "Invoices", icon: Receipt, to: "/m/sales/invoices" },
     { label: "Quotations", icon: FileText, to: "/m/sales/quotations" },
     { label: "Payments", icon: Wallet, to: "/m/sales/payments" },
+    { label: "Cash Register", icon: Calculator, to: "/m/sales/register" },
   ]);
 
   const moreItems = useScopedItems([

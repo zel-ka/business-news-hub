@@ -14,6 +14,10 @@ export type SalesProduct = {
   category: string;
   description: string;
   sellingPrice: number;
+  retailPrice: number;
+  wholesalePrice: number;
+  vipPrice: number;
+  corporatePrice: number;
   taxRate: number;
   stockQuantity: number;
   imagePath?: string;
@@ -24,6 +28,19 @@ export type SalesCustomer = {
   name: string;
   phone: string;
   address: string;
+  customerType: "retail" | "wholesale" | "vip" | "corporate";
+};
+
+export type CashShift = {
+  id: string;
+  openedAt: string;
+  closedAt: string;
+  openedAmount: number;
+  closingAmount: number;
+  expectedAmount: number;
+  differenceAmount: number;
+  status: "open" | "closed";
+  notes: string;
 };
 
 export type LineItem = {
@@ -52,6 +69,7 @@ export type SaleRecord = {
   paymentMethod: string;
   status: SaleStatus;
   notes: string;
+  shiftId?: string;
 };
 
 export type SaleItemRecord = LineItem & { id: string; saleId: string };
@@ -121,6 +139,7 @@ export type PaymentRecord = {
   reference: string;
   notes: string;
   status: "Received" | "Pending";
+  shiftId?: string;
 };
 
 /* -------------------------------- helpers -------------------------------- */
@@ -133,6 +152,15 @@ export function formatMoney(value: number) {
   return new Intl.NumberFormat("en-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(
     Number.isFinite(value) ? value : 0,
   );
+}
+
+export type CustomerPriceGroup = "retail" | "wholesale" | "vip" | "corporate";
+
+export function priceForCustomerGroup(product: SalesProduct, group: CustomerPriceGroup) {
+  if (group === "wholesale") return num(product.wholesalePrice);
+  if (group === "vip") return num(product.vipPrice);
+  if (group === "corporate") return num(product.corporatePrice);
+  return num(product.retailPrice || product.sellingPrice);
 }
 
 export function buildLine(product: SalesProduct, quantity: number, unitPrice?: number): LineItem {
@@ -160,12 +188,32 @@ export const docNumber = (prefix: string) => `${prefix}-${Date.now().toString().
 
 const mapProduct = (r: any): SalesProduct => ({
   id: r.id, name: str(r.name), sku: str(r.sku), category: str(r.category), description: str(r.description),
-  sellingPrice: num(r.selling_price), taxRate: num(r.tax_rate), stockQuantity: num(r.stock_quantity),
+  sellingPrice: num(r.retail_price ?? r.selling_price),
+  retailPrice: num(r.retail_price ?? r.selling_price),
+  wholesalePrice: num(r.wholesale_price ?? r.selling_price),
+  vipPrice: num(r.vip_price ?? r.selling_price),
+  corporatePrice: num(r.corporate_price ?? r.selling_price),
+  taxRate: num(r.tax_rate), stockQuantity: num(r.stock_quantity),
   imagePath: str(r.image_path),
 });
 
 const mapCustomer = (r: any): SalesCustomer => ({
   id: r.id, name: str(r.name), phone: str(r.phone), address: str(r.address ?? r.location),
+  customerType: (["retail", "wholesale", "vip", "corporate"].includes(str(r.customer_type).toLowerCase())
+    ? str(r.customer_type).toLowerCase()
+    : "retail") as SalesCustomer["customerType"],
+});
+
+const mapCashShift = (r: any): CashShift => ({
+  id: r.id,
+  openedAt: str(r.opened_at),
+  closedAt: str(r.closed_at),
+  openedAmount: num(r.opened_amount),
+  closingAmount: num(r.closing_amount),
+  expectedAmount: num(r.expected_amount),
+  differenceAmount: num(r.difference_amount),
+  status: r.status === "closed" ? "closed" : "open",
+  notes: str(r.notes),
 });
 
 const mapSale = (r: any): SaleRecord => ({
@@ -175,6 +223,7 @@ const mapSale = (r: any): SaleRecord => ({
   total: num(r.total), amountPaid: num(r.amount_paid), paymentMethod: str(r.payment_method) || "cash",
   status: (str(r.status).toLowerCase() === "draft" ? "Draft" : str(r.status).toLowerCase() === "cancelled" ? "Cancelled" : "Completed"),
   notes: str(r.notes),
+  shiftId: str(r.shift_id),
 });
 
 const mapSaleItem = (r: any): SaleItemRecord => ({
@@ -221,6 +270,7 @@ const mapPayment = (r: any): PaymentRecord => ({
   id: r.id, saleId: str(r.sale_id), invoiceNumber: str(r.invoice_number), customerName: str(r.customer_name),
   paymentDate: str(r.payment_date), amount: num(r.amount), method: str(r.method) || "cash",
   reference: str(r.reference), notes: str(r.notes), status: (r.status ?? "Received") as PaymentRecord["status"],
+  shiftId: str(r.shift_id),
 });
 
 /* --------------------------------- context -------------------------------- */
@@ -254,6 +304,8 @@ type ContextValue = {
   returns: ReturnRecord[];
   returnItems: ReturnItemRecord[];
   payments: PaymentRecord[];
+  cashShifts: CashShift[];
+  activeCashShift: CashShift | null;
   metrics: SalesMetrics;
   refresh: () => Promise<void>;
   saveCustomer: (record: { name: string; phone?: string; address?: string }) => Promise<string | null>;
@@ -273,6 +325,8 @@ type ContextValue = {
   approveReturn: (id: string) => Promise<void>;
   savePayment: (record: Omit<PaymentRecord, "id">, id?: string) => Promise<void>;
   deletePayment: (id: string) => Promise<void>;
+  openCashShift: (openingAmount: number, notes?: string) => Promise<CashShift | null>;
+  closeCashShift: (shiftId: string, closingAmount: number, notes?: string) => Promise<boolean>;
 };
 
 const SalesContext = createContext<ContextValue | null>(null);
@@ -292,9 +346,11 @@ export function SalesProvider({ children }: { children: ReactNode }) {
   const [returns, setReturns] = useState<ReturnRecord[]>([]);
   const [returnItems, setReturnItems] = useState<ReturnItemRecord[]>([]);
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
+  const [cashShifts, setCashShifts] = useState<CashShift[]>([]);
+  const activeCashShift = useMemo(() => cashShifts.find((shift) => shift.status === "open") ?? null, [cashShifts]);
 
   const refresh = useCallback(async () => {
-    const [p, c, s, si, q, qi, o, oi, r, ri, pay] = await Promise.all([
+    const [p, c, s, si, q, qi, o, oi, r, ri, pay, shifts] = await Promise.all([
       supabase.from("products").select("*").order("name"),
       supabase.from("customers").select("*").order("name"),
       supabase.from("sales").select("*").order("created_at", { ascending: false }),
@@ -306,6 +362,7 @@ export function SalesProvider({ children }: { children: ReactNode }) {
       supabase.from("sales_returns").select("*").order("return_date", { ascending: false }),
       supabase.from("sales_return_items").select("*"),
       supabase.from("sales_payments").select("*").order("payment_date", { ascending: false }),
+      supabase.from("cash_register_shifts").select("*").order("opened_at", { ascending: false }),
     ]);
     setProducts((p.data ?? []).map(mapProduct));
     setCustomers((c.data ?? []).map(mapCustomer));
@@ -318,6 +375,7 @@ export function SalesProvider({ children }: { children: ReactNode }) {
     setReturns((r.data ?? []).map(mapReturn));
     setReturnItems((ri.data ?? []).map(mapReturnItem));
     setPayments((pay.data ?? []).map(mapPayment));
+    setCashShifts((shifts.data ?? []).map(mapCashShift));
     setLoading(false);
   }, []);
 
@@ -391,6 +449,7 @@ export function SalesProvider({ children }: { children: ReactNode }) {
     payment_method: record.paymentMethod,
     status: record.status.toLowerCase(),
     notes: record.notes || null,
+    shift_id: activeCashShift?.id ?? null,
   });
 
   const writeItems = useCallback(
@@ -721,6 +780,7 @@ export function SalesProvider({ children }: { children: ReactNode }) {
         reference: record.reference || null,
         notes: record.notes || null,
         status: record.status,
+        shift_id: activeCashShift?.id ?? null,
       };
       let paymentId = id ?? "";
       if (id) await supabase.from("sales_payments").update(row as any).eq("id", id);
@@ -783,6 +843,84 @@ export function SalesProvider({ children }: { children: ReactNode }) {
     [payments, sales, refresh],
   );
 
+  const openCashShift = useCallback(
+    async (openingAmount: number, notes?: string) => {
+      if (activeCashShift) {
+        toast.error("A cash register shift is already open");
+        return activeCashShift;
+      }
+      const { data, error } = await supabase
+        .from("cash_register_shifts")
+        .insert({
+          opened_amount: Math.max(0, openingAmount),
+          status: "open",
+          notes: notes?.trim() || null,
+        } as any)
+        .select("*")
+        .single();
+      if (error) {
+        toast.error(error.message);
+        return null;
+      }
+      await refresh();
+      return data ? mapCashShift(data) : null;
+    },
+    [activeCashShift, refresh],
+  );
+
+  const closeCashShift = useCallback(
+    async (shiftId: string, closingAmount: number, notes?: string) => {
+      const [{ data: shiftSales }, { data: shiftPayments }] = await Promise.all([
+        supabase
+          .from("sales")
+          .select("amount_paid,payment_method,status")
+          .eq("shift_id", shiftId)
+          .eq("status", "completed"),
+        supabase
+          .from("sales_payments")
+          .select("amount,method,status")
+          .eq("shift_id", shiftId)
+          .eq("status", "Received"),
+      ]);
+
+      const shift = cashShifts.find((row) => row.id === shiftId);
+      const openingAmount = shift?.openedAmount ?? 0;
+      const saleCash = (shiftSales ?? []).reduce(
+        (sum, row: any) => sum + (String(row.payment_method).toLowerCase() === "cash" ? num(row.amount_paid) : 0),
+        0,
+      );
+      const paymentCash = (shiftPayments ?? []).reduce(
+        (sum, row: any) => sum + (String(row.method).toLowerCase().includes("cash") ? num(row.amount) : 0),
+        0,
+      );
+      const expectedAmount = openingAmount + saleCash + paymentCash;
+      const countedAmount = Math.max(0, closingAmount);
+      const differenceAmount = countedAmount - expectedAmount;
+
+      const { error } = await supabase
+        .from("cash_register_shifts")
+        .update({
+          closed_at: new Date().toISOString(),
+          closing_amount: countedAmount,
+          expected_amount: expectedAmount,
+          difference_amount: differenceAmount,
+          status: "closed",
+          notes: notes?.trim() || null,
+        } as any)
+        .eq("id", shiftId)
+        .eq("status", "open");
+
+      if (error) {
+        toast.error(error.message);
+        return false;
+      }
+      await refresh();
+      toast.success(differenceAmount === 0 ? "Shift closed with no difference" : `Shift closed · Difference ${formatMoney(differenceAmount)}`);
+      return true;
+    },
+    [cashShifts, refresh],
+  );
+
 
   /* -------------------------------- metrics ------------------------------- */
 
@@ -820,6 +958,8 @@ export function SalesProvider({ children }: { children: ReactNode }) {
     returns,
     returnItems,
     payments,
+    cashShifts,
+    activeCashShift,
     metrics,
     refresh,
     saveCustomer,
@@ -839,6 +979,8 @@ export function SalesProvider({ children }: { children: ReactNode }) {
     approveReturn,
     savePayment,
     deletePayment,
+    openCashShift,
+    closeCashShift,
   };
 
   return <SalesContext.Provider value={value}>{children}</SalesContext.Provider>;

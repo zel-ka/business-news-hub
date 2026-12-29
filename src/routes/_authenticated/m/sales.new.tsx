@@ -10,7 +10,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { TaxWorkspace } from "@/components/tax/tax-workspace";
 import { RecordDialog, str } from "@/components/tax/record-dialog";
 import { LineItemsEditor, productSpec } from "@/components/sales/line-items-editor";
-import { docNumber, formatMoney, lineTotals, useSales, type LineItem } from "@/components/sales/sales-provider";
+import {
+  buildLine,
+  docNumber,
+  formatMoney,
+  lineTotals,
+  priceForCustomerGroup,
+  useSales,
+  type CustomerPriceGroup,
+  type LineItem,
+} from "@/components/sales/sales-provider";
 import { useBusinessProfile } from "@/hooks/use-business-profile";
 import { buildSalesDocumentPdf } from "@/lib/sales-pdf";
 
@@ -32,10 +41,21 @@ function NewSalePage() {
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [customerFormOpen, setCustomerFormOpen] = useState(false);
+  const [priceGroup, setPriceGroup] = useState<CustomerPriceGroup>("retail");
 
   const customer = customers.find((row) => row.id === customerId);
   const customerName = customer?.name ?? "Walk-in customer";
   const totals = lineTotals(items, discount);
+
+  const applyPriceGroup = (group: CustomerPriceGroup) => {
+    setPriceGroup(group);
+    if (items.length > 0) {
+      setItems(items.map((item) => {
+        const product = products.find((row) => row.id === item.productId);
+        return product ? buildLine(product, item.quantity, priceForCustomerGroup(product, group)) : item;
+      }));
+    }
+  };
 
   const reset = () => {
     setItems([]);
@@ -157,7 +177,14 @@ function NewSalePage() {
                 <UserPlus className="h-3 w-3" /> New customer
               </button>
             </div>
-            <Select value={customerId || "walk-in"} onValueChange={(value) => setCustomerId(value === "walk-in" ? "" : value)}>
+            <Select
+              value={customerId || "walk-in"}
+              onValueChange={(value) => {
+                setCustomerId(value === "walk-in" ? "" : value);
+                const selected = customers.find((row) => row.id === value);
+                if (selected) applyPriceGroup(selected.customerType);
+              }}
+            >
               <SelectTrigger className="mt-1 border-white/15 bg-black/25 text-white"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="walk-in">Walk-in customer</SelectItem>
@@ -169,12 +196,23 @@ function NewSalePage() {
             <Label className="text-xs uppercase tracking-[0.14em] text-white/55">Sale date</Label>
             <Input type="date" value={saleDate} onChange={(event) => setSaleDate(event.target.value)} className="mt-1 border-white/15 bg-black/25 text-white" />
           </div>
+          <div>
+            <Label className="text-xs uppercase tracking-[0.14em] text-white/55">Customer price group</Label>
+            <Select value={priceGroup} onValueChange={(value) => applyPriceGroup(value as CustomerPriceGroup)}>
+              <SelectTrigger className="mt-1 border-white/15 bg-black/25 text-white"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {(["retail", "wholesale", "vip", "corporate"] as CustomerPriceGroup[]).map((group) => (
+                  <SelectItem key={group} value={group}>{group[0].toUpperCase() + group.slice(1)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <div className="mt-4">
           <Label className="text-xs uppercase tracking-[0.14em] text-white/55">Items</Label>
           <div className="mt-2">
-            <LineItemsEditor products={products} items={items} onChange={setItems} />
+            <LineItemsEditor products={products} items={items} onChange={setItems} priceGroup={priceGroup} />
           </div>
         </div>
 

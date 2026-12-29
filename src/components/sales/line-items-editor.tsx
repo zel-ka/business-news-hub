@@ -1,7 +1,14 @@
 import { useMemo, useState } from "react";
 import { Minus, Plus, Search, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { buildLine, formatMoney, type LineItem, type SalesProduct } from "@/components/sales/sales-provider";
+import {
+  buildLine,
+  formatMoney,
+  priceForCustomerGroup,
+  type CustomerPriceGroup,
+  type LineItem,
+  type SalesProduct,
+} from "@/components/sales/sales-provider";
 import { ProductThumb } from "@/components/inventory/product-image";
 
 /** Human readable specification line for a product, sourced from Inventory. */
@@ -15,12 +22,15 @@ export function LineItemsEditor({
   products,
   items,
   onChange,
+  priceGroup = "retail",
 }: {
   products: SalesProduct[];
   items: LineItem[];
   onChange: (items: LineItem[]) => void;
+  priceGroup?: CustomerPriceGroup;
 }) {
   const [query, setQuery] = useState("");
+
 
   const results = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -36,7 +46,7 @@ export function LineItemsEditor({
       setQuantity(product.id, existing.quantity + 1);
       return;
     }
-    onChange([...items, buildLine(product, 1)]);
+    onChange([...items, buildLine(product, 1, priceForCustomerGroup(product, priceGroup))]);
   };
 
   const setQuantity = (productId: string, quantity: number) => {
@@ -92,7 +102,7 @@ export function LineItemsEditor({
               </div>
               <div className="p-2">
                 <p className="truncate text-xs font-semibold text-white">{product.name}</p>
-                <p className="text-[11px] text-amber-300">{formatMoney(product.sellingPrice)}</p>
+                <p className="text-[11px] text-amber-300">{formatMoney(priceForCustomerGroup(product, priceGroup))}</p>
                 <p className="text-[10px] text-white/50">stock {product.stockQuantity}</p>
               </div>
             </button>

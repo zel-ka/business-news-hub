@@ -73,6 +73,7 @@ import { Route as AuthenticatedMSalesNewRouteImport } from './routes/_authentica
 import { Route as AuthenticatedMSalesOrdersRouteImport } from './routes/_authenticated/m/sales.orders'
 import { Route as AuthenticatedMSalesPaymentsRouteImport } from './routes/_authenticated/m/sales.payments'
 import { Route as AuthenticatedMSalesQuotationsRouteImport } from './routes/_authenticated/m/sales.quotations'
+import { Route as AuthenticatedMSalesRegisterRouteImport } from './routes/_authenticated/m/sales.register'
 import { Route as AuthenticatedMSalesReportsRouteImport } from './routes/_authenticated/m/sales.reports'
 import { Route as AuthenticatedMSalesReturnsRouteImport } from './routes/_authenticated/m/sales.returns'
 import { Route as AuthenticatedMTaxAssetsRouteImport } from './routes/_authenticated/m/tax.assets'
@@ -453,6 +454,12 @@ const AuthenticatedMSalesQuotationsRoute =
     path: '/quotations',
     getParentRoute: () => AuthenticatedMSalesRoute,
   } as any)
+const AuthenticatedMSalesRegisterRoute =
+  AuthenticatedMSalesRegisterRouteImport.update({
+    id: '/register',
+    path: '/register',
+    getParentRoute: () => AuthenticatedMSalesRoute,
+  } as any)
 const AuthenticatedMSalesReportsRoute =
   AuthenticatedMSalesReportsRouteImport.update({
     id: '/reports',
@@ -590,6 +597,7 @@ export interface FileRoutesByFullPath {
   '/m/sales/orders': typeof AuthenticatedMSalesOrdersRoute
   '/m/sales/payments': typeof AuthenticatedMSalesPaymentsRoute
   '/m/sales/quotations': typeof AuthenticatedMSalesQuotationsRoute
+  '/m/sales/register': typeof AuthenticatedMSalesRegisterRoute
   '/m/sales/reports': typeof AuthenticatedMSalesReportsRoute
   '/m/sales/returns': typeof AuthenticatedMSalesReturnsRoute
   '/m/tax/assets': typeof AuthenticatedMTaxAssetsRoute
@@ -666,6 +674,7 @@ export interface FileRoutesByTo {
   '/m/sales/orders': typeof AuthenticatedMSalesOrdersRoute
   '/m/sales/payments': typeof AuthenticatedMSalesPaymentsRoute
   '/m/sales/quotations': typeof AuthenticatedMSalesQuotationsRoute
+  '/m/sales/register': typeof AuthenticatedMSalesRegisterRoute
   '/m/sales/reports': typeof AuthenticatedMSalesReportsRoute
   '/m/sales/returns': typeof AuthenticatedMSalesReturnsRoute
   '/m/tax/assets': typeof AuthenticatedMTaxAssetsRoute
@@ -746,6 +755,7 @@ export interface FileRoutesById {
   '/_authenticated/m/sales/orders': typeof AuthenticatedMSalesOrdersRoute
   '/_authenticated/m/sales/payments': typeof AuthenticatedMSalesPaymentsRoute
   '/_authenticated/m/sales/quotations': typeof AuthenticatedMSalesQuotationsRoute
+  '/_authenticated/m/sales/register': typeof AuthenticatedMSalesRegisterRoute
   '/_authenticated/m/sales/reports': typeof AuthenticatedMSalesReportsRoute
   '/_authenticated/m/sales/returns': typeof AuthenticatedMSalesReturnsRoute
   '/_authenticated/m/tax/assets': typeof AuthenticatedMTaxAssetsRoute
@@ -826,6 +836,7 @@ export interface FileRouteTypes {
     | '/m/sales/orders'
     | '/m/sales/payments'
     | '/m/sales/quotations'
+    | '/m/sales/register'
     | '/m/sales/reports'
     | '/m/sales/returns'
     | '/m/tax/assets'
@@ -902,6 +913,7 @@ export interface FileRouteTypes {
     | '/m/sales/orders'
     | '/m/sales/payments'
     | '/m/sales/quotations'
+    | '/m/sales/register'
     | '/m/sales/reports'
     | '/m/sales/returns'
     | '/m/tax/assets'
@@ -981,6 +993,7 @@ export interface FileRouteTypes {
     | '/_authenticated/m/sales/orders'
     | '/_authenticated/m/sales/payments'
     | '/_authenticated/m/sales/quotations'
+    | '/_authenticated/m/sales/register'
     | '/_authenticated/m/sales/reports'
     | '/_authenticated/m/sales/returns'
     | '/_authenticated/m/tax/assets'
@@ -1456,6 +1469,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMSalesQuotationsRouteImport
       parentRoute: typeof AuthenticatedMSalesRoute
     }
+    '/_authenticated/m/sales/register': {
+      id: '/_authenticated/m/sales/register'
+      path: '/register'
+      fullPath: '/m/sales/register'
+      preLoaderRoute: typeof AuthenticatedMSalesRegisterRouteImport
+      parentRoute: typeof AuthenticatedMSalesRoute
+    }
     '/_authenticated/m/sales/reports': {
       id: '/_authenticated/m/sales/reports'
       path: '/reports'
@@ -1732,6 +1752,7 @@ interface AuthenticatedMSalesRouteChildren {
   AuthenticatedMSalesOrdersRoute: typeof AuthenticatedMSalesOrdersRoute
   AuthenticatedMSalesPaymentsRoute: typeof AuthenticatedMSalesPaymentsRoute
   AuthenticatedMSalesQuotationsRoute: typeof AuthenticatedMSalesQuotationsRoute
+  AuthenticatedMSalesRegisterRoute: typeof AuthenticatedMSalesRegisterRoute
   AuthenticatedMSalesReportsRoute: typeof AuthenticatedMSalesReportsRoute
   AuthenticatedMSalesReturnsRoute: typeof AuthenticatedMSalesReturnsRoute
 }
@@ -1744,6 +1765,7 @@ const AuthenticatedMSalesRouteChildren: AuthenticatedMSalesRouteChildren = {
   AuthenticatedMSalesOrdersRoute: AuthenticatedMSalesOrdersRoute,
   AuthenticatedMSalesPaymentsRoute: AuthenticatedMSalesPaymentsRoute,
   AuthenticatedMSalesQuotationsRoute: AuthenticatedMSalesQuotationsRoute,
+  AuthenticatedMSalesRegisterRoute: AuthenticatedMSalesRegisterRoute,
   AuthenticatedMSalesReportsRoute: AuthenticatedMSalesReportsRoute,
   AuthenticatedMSalesReturnsRoute: AuthenticatedMSalesReturnsRoute,
 }

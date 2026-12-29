@@ -13,6 +13,10 @@ export type ProductRecord = {
   supplierId: string;
   warehouseId: string;
   sellingPrice: number;
+  retailPrice: number;
+  wholesalePrice: number;
+  vipPrice: number;
+  corporatePrice: number;
   /** Current inventory cost per unit (weighted average of received purchases). */
   costPrice: number;
   stockQuantity: number;
@@ -163,14 +167,24 @@ const str = (v: unknown) => (v == null ? "" : String(v));
 const mapProduct = (r: any): ProductRecord => ({
   id: r.id, name: str(r.name), sku: str(r.sku), barcode: str(r.barcode), category: str(r.category),
   categoryId: str(r.category_id), supplierId: str(r.supplier_id), warehouseId: str(r.warehouse_id),
-  sellingPrice: num(r.selling_price), costPrice: num(r.cost_price),
+  sellingPrice: num(r.retail_price ?? r.selling_price),
+  retailPrice: num(r.retail_price ?? r.selling_price),
+  wholesalePrice: num(r.wholesale_price ?? r.selling_price),
+  vipPrice: num(r.vip_price ?? r.selling_price),
+  corporatePrice: num(r.corporate_price ?? r.selling_price),
+  costPrice: num(r.cost_price),
   stockQuantity: num(r.stock_quantity), reorderLevel: num(r.reorder_level),
   active: r.active !== false, description: str(r.description), imagePath: str(r.image_path),
 });
 const productRow = (r: Omit<ProductRecord, "id">) => ({
   name: r.name, sku: r.sku || null, barcode: r.barcode || null, category: r.category || null,
   category_id: r.categoryId || null, supplier_id: r.supplierId || null, warehouse_id: r.warehouseId || null,
-  selling_price: r.sellingPrice, cost_price: r.costPrice,
+  selling_price: r.retailPrice ?? r.sellingPrice,
+  retail_price: r.retailPrice ?? r.sellingPrice,
+  wholesale_price: r.wholesalePrice ?? r.sellingPrice,
+  vip_price: r.vipPrice ?? r.sellingPrice,
+  corporate_price: r.corporatePrice ?? r.sellingPrice,
+  cost_price: r.costPrice,
   stock_quantity: r.stockQuantity, reorder_level: r.reorderLevel,
   active: r.active, description: r.description || null,
   ...(r.imagePath === undefined ? {} : { image_path: r.imagePath || null }),

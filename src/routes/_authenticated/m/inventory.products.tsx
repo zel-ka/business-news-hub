@@ -34,7 +34,12 @@ function ProductsPage() {
 
   const categoryNames = Array.from(new Set([...categories.map((row) => row.name), ...justAddedCategories]));
 
-  const openCreate = () => { setEditing(null); setPhoto(""); setFormSeed({ reorderLevel: 5, stockQuantity: 0, costPrice: 0 }); setFormOpen(true); };
+  const openCreate = () => {
+    setEditing(null);
+    setPhoto("");
+    setFormSeed({ sellingPrice: 0, retailPrice: 0, wholesalePrice: 0, vipPrice: 0, corporatePrice: 0, reorderLevel: 5, stockQuantity: 0, costPrice: 0 });
+    setFormOpen(true);
+  };
   const openEdit = (row: ProductRecord) => {
     setEditing(row);
     setPhoto("");
@@ -42,6 +47,10 @@ function ProductsPage() {
       name: row.name,
       category: row.category || (categoryNames[0] ?? ""),
       sellingPrice: row.sellingPrice,
+      retailPrice: row.retailPrice,
+      wholesalePrice: row.wholesalePrice,
+      vipPrice: row.vipPrice,
+      corporatePrice: row.corporatePrice,
       reorderLevel: row.reorderLevel,
       description: row.description,
     });
@@ -86,6 +95,10 @@ function ProductsPage() {
             supplierId: editing?.supplierId ?? "",
             warehouseId: editing?.warehouseId ?? "",
             sellingPrice: num(value.sellingPrice),
+            retailPrice: num(value.retailPrice ?? value.sellingPrice),
+            wholesalePrice: num(value.wholesalePrice ?? value.sellingPrice),
+            vipPrice: num(value.vipPrice ?? value.sellingPrice),
+            corporatePrice: num(value.corporatePrice ?? value.sellingPrice),
             costPrice: editing ? editing.costPrice : num(value.costPrice),
             stockQuantity: editing?.stockQuantity ?? num(value.stockQuantity),
             reorderLevel: num(value.reorderLevel),
@@ -193,7 +206,10 @@ function ProductsPage() {
             half: true,
             action: { label: "+ New category", onClick: () => setCategoryFormOpen(true) },
           },
-          { name: "sellingPrice", label: "Selling price (current)", type: "number", required: true, half: true },
+          { name: "sellingPrice", label: "Retail price", type: "number", required: true, half: true },
+          { name: "wholesalePrice", label: "Wholesale price", type: "number", required: true, half: true },
+          { name: "vipPrice", label: "VIP price", type: "number", required: true, half: true },
+          { name: "corporatePrice", label: "Corporate price", type: "number", required: true, half: true },
           { name: "reorderLevel", label: "Reorder level", type: "number", half: true },
           ...(editing
             ? []
