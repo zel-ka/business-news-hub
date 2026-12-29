@@ -50,3 +50,8 @@
 - [x] Verify calculation rules, anonymous isolation, migration schema and public / signed-out page shells, permission actions with simulated camera/location and mobile layout.
 - [ ] Signed-in batch saves, actual balances and stock adjustments await an authorized account; test account creation was declined.
 - [ ] Confirm business-record retention terms before publishing the privacy policy.
+
+## Contextual illustrations
+- [ ] Create original customer, inventory, records and support illustrations.
+- [ ] Integrate illustrations in shared empty states, Customers and Help.
+- [ ] Verify empty-page appearance and existing actions on desktop and phone.
