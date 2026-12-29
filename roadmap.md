@@ -1,3 +1,9 @@
+## Import ya backup ya 29 Desemba
+- [x] Tumia schema kupitia supabase/migrations.
+- [x] Pakia rekodi zote 66 za public; hesabu za meza zote 59 zimelingana na backup.
+- [x] Thibitisha foreign keys 55, RLS kwenye meza zote 59, na compilation.
+- [ ] Akaunti za zamani na picha zinahitaji mapping/faili halisi; usibadilishe owner IDs.
+
 # Current work
 
 ## Database backup and errors

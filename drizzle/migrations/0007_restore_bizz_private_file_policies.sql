@@ -1,0 +1,6 @@
+-- Preserve the original private-file access rules after superseding the old pending migrations.
+CREATE POLICY "Business owners read uploaded files" ON storage.objects FOR SELECT TO authenticated USING (bucket_id IN ('product-images', 'tax-documents') AND owner_id = (select auth.uid())::text);
+CREATE POLICY "Business owners upload files" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id IN ('product-images', 'tax-documents') AND owner_id = (select auth.uid())::text);
+CREATE POLICY "Business owners update uploaded files" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id IN ('product-images', 'tax-documents') AND owner_id = (select auth.uid())::text) WITH CHECK (bucket_id IN ('product-images', 'tax-documents') AND owner_id = (select auth.uid())::text);
+CREATE POLICY "Business owners delete uploaded files" ON storage.objects FOR DELETE TO authenticated USING (bucket_id IN ('product-images', 'tax-documents') AND owner_id = (select auth.uid())::text);
+CREATE POLICY active_business_account_files ON storage.objects AS RESTRICTIVE FOR ALL TO authenticated USING (bucket_id NOT IN ('product-images','tax-documents') OR (select public.is_account_active())) WITH CHECK (bucket_id NOT IN ('product-images','tax-documents') OR (select public.is_account_active()));

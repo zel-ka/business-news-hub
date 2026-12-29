@@ -1,1 +1,2 @@
-CREATE POLICY active_business_account_files ON storage.objects AS RESTRICTIVE FOR ALL TO authenticated USING (bucket_id NOT IN ('product-images','tax-documents') OR public.is_account_active()) WITH CHECK (bucket_id NOT IN ('product-images','tax-documents') OR public.is_account_active());
+-- Superseded pending migration: restore now uses supabase/migrations.
+-- CREATE POLICY active_business_account_files ON storage.objects AS RESTRICTIVE FOR ALL TO authenticated USING (bucket_id NOT IN ('product-images','tax-documents') OR public.is_account_active()) WITH CHECK (bucket_id NOT IN ('product-images','tax-documents') OR public.is_account_active());
