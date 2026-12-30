@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from "react";
+import { createContext, useContext, type PropsWithChildren } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -16,6 +16,8 @@ import { WifiOff } from "lucide-react-native";
 import { theme } from "../constants/theme";
 import { ui } from "../constants/ui";
 import { useConnection } from "../ctx/connection-context";
+
+const buttonVariant = createContext<"primary" | "secondary">("primary");
 
 export function Screen({ children, ...props }: PropsWithChildren<ScrollViewProps>) {
   return (
@@ -52,7 +54,6 @@ export function Card({ children, style }: PropsWithChildren<{ style?: object }>)
     <BlurView
       intensity={24}
       tint="dark"
-      experimentalBlurMethod="dimezisBlurView"
       style={[styles.card, style]}
     >
       {children}
@@ -67,7 +68,9 @@ export function ActionButton({
 }: PropsWithChildren<PressableProps & { variant?: "primary" | "secondary" }>) {
   const disabled = props.disabled;
   return (
-    <Pressable
+    <buttonVariant.Provider value={variant}><Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: Boolean(disabled) }}
       {...props}
       style={({ pressed }) => [
         styles.button,
@@ -78,12 +81,13 @@ export function ActionButton({
       ]}
     >
       {children}
-    </Pressable>
+    </Pressable></buttonVariant.Provider>
   );
 }
 
 export function ButtonText({ children }: PropsWithChildren) {
-  return <Text style={styles.buttonText}>{children}</Text>;
+  const variant = useContext(buttonVariant);
+  return <Text style={[styles.buttonText, variant === "secondary" && { color: theme.text }]}>{children}</Text>;
 }
 
 export function Label({ children }: PropsWithChildren) {
@@ -118,7 +122,7 @@ export function OfflineBanner() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "transparent" },
-  screen: { flexGrow: 1, padding: 18, paddingBottom: 30, gap: 14 },
+  screen: { flexGrow: 1, padding: 20, paddingBottom: 30, gap: 14 },
   title: { color: theme.text, fontSize: 27, fontWeight: "800", letterSpacing: -0.5 },
   subtitle: { color: theme.muted, fontSize: 14, lineHeight: 20 },
   card: {

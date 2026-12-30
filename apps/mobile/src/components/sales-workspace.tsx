@@ -10,10 +10,11 @@ import {
   View,
   type TextInputProps,
 } from "react-native";
-import { ChevronLeft, Inbox, Search, X } from "lucide-react-native";
+import { ChevronLeft, Search, X } from "lucide-react-native";
 import { router } from "expo-router";
 import { theme } from "../constants/theme";
 import { OfflineBanner, Screen, Subtitle, Title } from "./ui";
+import { ContextIllustration, illustrationFor } from "./context-illustration";
 
 export function SalesPage({
   title,
@@ -33,7 +34,7 @@ export function SalesPage({
       <View style={styles.pageHeader}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Back to Sales"
+          accessibilityLabel="Go back"
           onPress={() => router.back()}
           style={styles.backButton}
         >
@@ -191,9 +192,7 @@ export function SalesEmptyState({
 }) {
   return (
     <View style={styles.empty}>
-      <View style={styles.emptyIcon}>
-        <Inbox size={27} color="rgba(251,191,36,0.75)" />
-      </View>
+      <ContextIllustration kind={illustrationFor(title)} />
       <Text style={styles.emptyTitle}>{title}</Text>
       <Text style={styles.emptyText}>{description}</Text>
       {action}

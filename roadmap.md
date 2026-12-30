@@ -60,3 +60,13 @@
 - [x] Create new original illustrations for analytics, customer payments and stock expiry.
 - [x] Add compact illustrated panels to CRM, Reports, Customer Balances and Expiring Stock; expand shared empty-state illustrations.
 - [x] Verify all four illustrated page panels load on desktop and 393px phones with no horizontal overflow; data requests were not validated with a signed-in account.
+
+## Expo mobile parity and offline reliability
+- [ ] Install and check official Expo guidance approved by the owner.
+- [ ] Align shared native cards, controls, bottom navigation and illustrations with the mobile web template.
+- [ ] Fix offline refresh pagination, ordered synchronization failures and completed-draft cash-shift parameters.
+- [ ] Add native cached Customers and Customer Balances with owner reminders; preserve pending changes.
+- [ ] Make dashboard sales totals available from saved records while offline.
+- [ ] Add native Help & Support and Privacy information without requiring the browser.
+- [ ] Verify unit rules, Expo compilation/lint and Android bundle; device visual checks require an Android runtime.
+- [ ] Complete remaining native CRM marketing, Finance, Tax, Compliance, HR, Reports and Administration workflows. Existing browser links are not offline equivalents; full parity must not be claimed until implemented and exercised.

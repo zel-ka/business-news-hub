@@ -22,7 +22,7 @@ export default function TabLayout() {
         const Icon = icons[route.name as keyof typeof icons] ?? Home;
         return {
           headerShown: false,
-          tabBarActiveTintColor: theme.accent,
+          tabBarActiveTintColor: theme.text,
           tabBarInactiveTintColor: "rgba(255,255,255,0.5)",
           tabBarStyle: {
             height: 60 + insets.bottom,
@@ -36,7 +36,7 @@ export default function TabLayout() {
             <BlurView
               intensity={70}
               tint="dark"
-              experimentalBlurMethod="dimezisBlurView"
+              
               style={StyleSheet.absoluteFill}
             />
           ),
@@ -44,7 +44,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) =>
             route.name === "scan" ? (
               <View style={styles.scanButton}>
-                <Icon color={theme.background} size={size} />
+                <Icon color={theme.accent} size={20} />
               </View>
             ) : (
               <Icon color={color} size={size} />
@@ -56,7 +56,11 @@ export default function TabLayout() {
       <Tabs.Screen name="inventory" options={{ title: "Stock" }} />
       <Tabs.Screen name="scan" options={{ title: "Scan" }} />
       <Tabs.Screen name="compliance" options={{ title: "Comply" }} />
-      <Tabs.Screen name="more" options={{ title: "More" }} />
+      <Tabs.Screen name="more" options={{ title: "Menu" }} />
+      <Tabs.Screen name="customers" options={{ href: null }} />
+      <Tabs.Screen name="customer-balances" options={{ href: null }} />
+      <Tabs.Screen name="help" options={{ href: null }} />
+      <Tabs.Screen name="privacy" options={{ href: null }} />
       <Tabs.Screen name="sales" options={{ href: null }} />
       <Tabs.Screen name="sales-invoices" options={{ href: null }} />
       <Tabs.Screen name="sales-documents" options={{ href: null }} />
@@ -82,14 +86,13 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   scanButton: {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 15,
-    backgroundColor: theme.accent,
-    marginTop: -14,
-    borderWidth: 3,
-    borderColor: "#0d0c0e",
+    borderRadius: 16,
+    backgroundColor: "rgba(251,191,36,0.15)",
+    borderWidth: 1,
+    borderColor: "rgba(252,211,77,0.4)",
   },
 });

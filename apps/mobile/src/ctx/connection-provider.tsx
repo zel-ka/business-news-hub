@@ -15,6 +15,7 @@ import {
   syncSalesOperations,
 } from "../lib/offline-db";
 import { supabase } from "../lib/supabase";
+import { cacheIllustrations } from "../components/context-illustration";
 
 export function ConnectionProvider({ children }: PropsWithChildren) {
   const db = useSQLiteContext();
@@ -85,18 +86,12 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
               );
             }
           }
-          const refreshResults = await Promise.allSettled([
-            refreshOfflineCatalog(db, session.user.id),
-            refreshSalesWorkspace(db, session.user.id),
-            refreshInventoryWorkspace(db, session.user.id),
-          ]);
-          for (const result of refreshResults) {
-            if (result.status === "rejected") {
-              failures.push(
-                result.reason instanceof Error
-                  ? result.reason.message
-                  : "Offline inventory, sales or catalogue data could not refresh.",
-              );
+          // One SQLite connection: do not overlap cache replacement transactions.
+          for (const refresh of [refreshOfflineCatalog, refreshSalesWorkspace, refreshInventoryWorkspace]) {
+            try {
+              await refresh(db, session.user.id);
+            } catch (error) {
+              failures.push(error instanceof Error ? error.message : "Offline records could not refresh.");
             }
           }
           try {
@@ -117,6 +112,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
                 : "Pending offline Inventory data could not be restored to the local cache.",
             );
           }
+          await cacheIllustrations();
           setSyncError(failures.join(" · "));
         } catch (error) {
           setSyncError(

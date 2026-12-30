@@ -54,6 +54,7 @@ import {
   SummaryStrip,
 } from "./sales-workspace";
 import { Card } from "./ui";
+import { IllustrationPanel } from "./context-illustration";
 import {
   enqueueInventoryOperations,
   readInventoryCache,
@@ -440,14 +441,7 @@ export function InventoryWorkspace({ section }: { section: InventorySection }) {
           <>
             {section === "expiring" ? (
               <>
-                <Card style={styles.illustration}>
-                  <CalendarClock size={25} color={theme.accent} />
-                  <Text style={styles.recordTitle}>Keep an eye on every expiry date</Text>
-                  <Text style={styles.recordSubtitle}>
-                    Organise dated batches and review upcoming expiry warnings alongside your stock
-                    records.
-                  </Text>
-                </Card>
+                <IllustrationPanel kind="expiry" title="Keep an eye on every expiry date" description="Organise dated batches and review upcoming expiry warnings alongside your stock records." />
                 <Text style={styles.helperText}>
                   Record batches already included in your stock. Remove expired goods through Stock
                   → Stock Out, with reason Expired. Dates within the warning period include today.

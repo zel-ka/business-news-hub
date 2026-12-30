@@ -8,10 +8,11 @@ import { useConnection } from "../../ctx/connection-context";
 import {
   readCachedRecords,
   readSaleDrafts,
+  readSalesCache,
   type CachedProduct,
   type QueuedDraft,
 } from "../../lib/offline-db";
-import { supabase } from "../../lib/supabase";
+import { localDate, todaySalesTotal, type BalanceSale } from "../../lib/offline-rules";
 import { theme } from "../../constants/theme";
 import {
   ActionButton,
@@ -48,25 +49,14 @@ export default function DashboardScreen() {
     setLoading(true);
     setError("");
     try {
-      const [cachedProducts, localDrafts] = await Promise.all([
+      const [cachedProducts, localDrafts, savedSales] = await Promise.all([
         readCachedRecords<CachedProduct>(db, session.user.id, "products"),
         readSaleDrafts(db, session.user.id),
+        readSalesCache<BalanceSale>(db, session.user.id, "sales"),
       ]);
       setProducts(cachedProducts);
       setDrafts(localDrafts);
-      if (isOnline && supabase) {
-        const start = new Date();
-        start.setHours(0, 0, 0, 0);
-        const result = await supabase
-          .from("sales")
-          .select("total")
-          .gte("created_at", start.toISOString())
-          .eq("status", "completed");
-        if (result.error) throw result.error;
-        setTodaySales((result.data ?? []).reduce((sum, row) => sum + Number(row.total ?? 0), 0));
-      } else {
-        setTodaySales(null);
-      }
+      setTodaySales(todaySalesTotal(savedSales, localDate()));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not load the dashboard.");
     } finally {
@@ -127,8 +117,9 @@ export default function DashboardScreen() {
           <ReceiptText size={23} color={theme.accent} />
         </View>
         {todaySales === null ? (
-          <Text style={ui.muted}>Sales totals need an internet connection.</Text>
+          <Text style={ui.muted}>Sales totals are calculated from saved records.</Text>
         ) : null}
+        <Text style={ui.muted}>Saved records · sync online for the latest totals</Text>
       </Card>
 
       <View style={styles.metrics}>

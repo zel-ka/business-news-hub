@@ -2,6 +2,7 @@ import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
 import type { SQLiteDatabase } from "expo-sqlite";
 import { supabase } from "./supabase";
+import { readAllPages } from "./offline-rules";
 
 const DB_KEY_NAME = "bizz.mobile.sqlite.key.v1";
 const DB_SCHEMA_VERSION = 6;
@@ -121,6 +122,10 @@ export type CachedCustomer = {
   name: string;
   phone: string;
   customerType: "retail" | "wholesale" | "vip" | "corporate";
+  location?: string;
+  status?: string;
+  lifecycleStage?: string;
+  source?: string;
 };
 
 export type DraftLine = {
@@ -424,7 +429,7 @@ export async function refreshSalesWorkspace(db: SQLiteDatabase, ownerId: string)
               .select("id,business_name,full_name,phone,logo_path,business_address")
               .eq("id", ownerId)
               .maybeSingle()
-          : await client.from(table).select("*").order("created_at", { ascending: false });
+          : { data: await readAllPages((from, to) => client.from(table).select("*").order("id").range(from, to)), error: null };
       if (result.error) throw result.error;
       return Array.isArray(result.data) ? result.data : result.data ? [result.data] : [];
     }),
@@ -878,6 +883,7 @@ export async function syncSalesOperations(db: SQLiteDatabase, ownerId: string) {
     "SELECT id, payload FROM sales_sync_queue WHERE owner_id = ? AND status IN ('pending', 'failed') ORDER BY created_at, rowid",
     ownerId,
   );
+  const failures: string[] = [];
   for (const row of queued) {
     await db.runAsync(
       "UPDATE sales_sync_queue SET status = 'pending', error = '' WHERE id = ? AND owner_id = ?",
@@ -894,14 +900,17 @@ export async function syncSalesOperations(db: SQLiteDatabase, ownerId: string) {
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : "Could not sync this sales update.";
+      failures.push(message);
       await db.runAsync(
         "UPDATE sales_sync_queue SET status = 'failed', error = ? WHERE id = ? AND owner_id = ?",
         message,
         row.id,
         ownerId,
       );
+      break;
     }
   }
+  if (failures.length) throw new Error(failures.join(" · "));
 }
 
 async function replaceCachedRecords(
@@ -948,12 +957,10 @@ export async function readCachedRecords<T>(
 export async function refreshOfflineCatalog(db: SQLiteDatabase, ownerId: string) {
   if (!supabase) throw new Error("Supabase is not configured.");
   const [products, customers] = await Promise.all([
-    supabase.from("products").select("*").eq("active", true).order("name"),
-    supabase.from("customers").select("id,name,phone,customer_type").order("name"),
+    readAllPages((from, to) => supabase!.from("products").select("*").eq("active", true).order("id").range(from, to)),
+    readAllPages((from, to) => supabase!.from("customers").select("*").order("id").range(from, to)),
   ]);
-  if (products.error) throw products.error;
-  if (customers.error) throw customers.error;
-  const sellingPrice = (row: (typeof products.data)[number]) => {
+  const sellingPrice = (row: (typeof products)[number]) => {
     const retail = Number(row.retail_price ?? 0);
     return retail > 0 ? retail : Number(row.selling_price ?? 0);
   };
@@ -965,7 +972,7 @@ export async function refreshOfflineCatalog(db: SQLiteDatabase, ownerId: string)
     db,
     ownerId,
     "products",
-    (products.data ?? []).map((row) => ({
+    products.map((row) => ({
       id: row.id,
       name: String(row.name ?? ""),
       description: String(row.description ?? ""),
@@ -986,10 +993,14 @@ export async function refreshOfflineCatalog(db: SQLiteDatabase, ownerId: string)
     db,
     ownerId,
     "customers",
-    (customers.data ?? []).map((row) => ({
+    customers.map((row) => ({
       id: row.id,
       name: String(row.name ?? ""),
       phone: String(row.phone ?? ""),
+      location: String(row.location ?? ""),
+      status: String(row.status ?? "active"),
+      lifecycleStage: String(row.lifecycle_stage ?? "prospect"),
+      source: String(row.source ?? ""),
       customerType: ["retail", "wholesale", "vip", "corporate"].includes(
         String(row.customer_type ?? "").toLowerCase(),
       )
@@ -1016,10 +1027,8 @@ const INVENTORY_TABLES: InventoryCacheTable[] = [
 export async function refreshInventoryWorkspace(db: SQLiteDatabase, ownerId: string) {
   if (!supabase) throw new Error("Supabase is not configured.");
   const results = await Promise.all(
-    INVENTORY_TABLES.map((table) => supabase!.from(table).select("*").eq("user_id", ownerId)),
+    INVENTORY_TABLES.map((table) => readAllPages((from, to) => supabase!.from(table).select("*").eq("user_id", ownerId).order("id").range(from, to))),
   );
-  const failure = results.find((result) => result.error);
-  if (failure?.error) throw failure.error;
 
   await db.withTransactionAsync(async () => {
     const cachedAt = new Date().toISOString();
@@ -1030,7 +1039,7 @@ export async function refreshInventoryWorkspace(db: SQLiteDatabase, ownerId: str
         ownerId,
         table,
       );
-      for (const record of results[index]?.data ?? []) {
+      for (const record of results[index] ?? []) {
         if (typeof record.id !== "string" || !record.id) continue;
         await db.runAsync(
           "INSERT INTO inventory_cache_records (owner_id, table_name, record_id, payload, cached_at) VALUES (?, ?, ?, ?, ?)",
@@ -1274,6 +1283,7 @@ export async function syncInventoryOperations(db: SQLiteDatabase, ownerId: strin
         row.id,
         ownerId,
       );
+      break;
     }
   }
   if (failures.length) throw new Error(failures.join(" · "));
@@ -1341,6 +1351,7 @@ export async function syncSaleDrafts(db: SQLiteDatabase, ownerId: string) {
     ownerId,
   );
 
+  const failures: string[] = [];
   for (const row of queued) {
     const draft = JSON.parse(row.payload) as LocalSaleDraft;
     await db.runAsync("UPDATE sale_drafts SET status = 'pending', error = '' WHERE id = ?", row.id);
@@ -1358,7 +1369,6 @@ export async function syncSaleDrafts(db: SQLiteDatabase, ownerId: string) {
           _total: draft.total,
           _amount_paid: draft.amountPaid ?? draft.total,
           _payment_method: draft.paymentMethod ?? "cash",
-          shift_id: draft.shiftId ?? null,
           _notes: draft.notes || `Created in Expo mobile app · ${draft.priceGroup} pricing`,
           _items: draft.items.map((item) => ({
             id: item.id,
@@ -1426,14 +1436,17 @@ export async function syncSaleDrafts(db: SQLiteDatabase, ownerId: string) {
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : "Could not sync this draft.";
+      failures.push(message);
       await db.runAsync(
         "UPDATE sale_drafts SET status = 'failed', error = ? WHERE id = ? AND owner_id = ?",
         message,
         row.id,
         ownerId,
       );
+      break;
     }
   }
+  if (failures.length) throw new Error(failures.join(" · "));
 }
 
 export async function addMediaUpload(

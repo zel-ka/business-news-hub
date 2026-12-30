@@ -355,6 +355,49 @@ export type Database = {
         }
         Relationships: []
       }
+      cash_register_shifts: {
+        Row: {
+          closed_at: string | null
+          closing_amount: number | null
+          difference_amount: number | null
+          expected_amount: number | null
+          id: string
+          notes: string | null
+          opened_amount: number
+          opened_at: string
+          opened_by: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          closing_amount?: number | null
+          difference_amount?: number | null
+          expected_amount?: number | null
+          id?: string
+          notes?: string | null
+          opened_amount?: number
+          opened_at?: string
+          opened_by?: string
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          closed_at?: string | null
+          closing_amount?: number | null
+          difference_amount?: number | null
+          expected_amount?: number | null
+          id?: string
+          notes?: string | null
+          opened_amount?: number
+          opened_at?: string
+          opened_by?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       compliance_evidence: {
         Row: {
           created_at: string
@@ -1734,6 +1777,7 @@ export type Database = {
           barcode: string | null
           category: string | null
           category_id: string | null
+          corporate_price: number
           cost_price: number
           created_at: string
           description: string | null
@@ -1744,6 +1788,7 @@ export type Database = {
           name: string
           out_of_stock_threshold: number | null
           reorder_level: number
+          retail_price: number
           selling_price: number
           sku: string | null
           stock_quantity: number
@@ -1751,7 +1796,9 @@ export type Database = {
           tax_rate: number
           updated_at: string
           user_id: string | null
+          vip_price: number
           warehouse_id: string | null
+          wholesale_price: number
         }
         ComputedFields: never
         Insert: {
@@ -1759,6 +1806,7 @@ export type Database = {
           barcode?: string | null
           category?: string | null
           category_id?: string | null
+          corporate_price?: number
           cost_price?: number
           created_at?: string
           description?: string | null
@@ -1769,6 +1817,7 @@ export type Database = {
           name: string
           out_of_stock_threshold?: number | null
           reorder_level?: number
+          retail_price?: number
           selling_price?: number
           sku?: string | null
           stock_quantity?: number
@@ -1776,13 +1825,16 @@ export type Database = {
           tax_rate?: number
           updated_at?: string
           user_id?: string | null
+          vip_price?: number
           warehouse_id?: string | null
+          wholesale_price?: number
         }
         Update: {
           active?: boolean
           barcode?: string | null
           category?: string | null
           category_id?: string | null
+          corporate_price?: number
           cost_price?: number
           created_at?: string
           description?: string | null
@@ -1793,6 +1845,7 @@ export type Database = {
           name?: string
           out_of_stock_threshold?: number | null
           reorder_level?: number
+          retail_price?: number
           selling_price?: number
           sku?: string | null
           stock_quantity?: number
@@ -1800,7 +1853,9 @@ export type Database = {
           tax_rate?: number
           updated_at?: string
           user_id?: string | null
+          vip_price?: number
           warehouse_id?: string | null
+          wholesale_price?: number
         }
         Relationships: [
           {
@@ -2139,6 +2194,7 @@ export type Database = {
           notes: string | null
           payment_method: string
           sale_date: string
+          shift_id: string | null
           status: string
           subtotal: number
           tax_amount: number
@@ -2159,6 +2215,7 @@ export type Database = {
           notes?: string | null
           payment_method?: string
           sale_date?: string
+          shift_id?: string | null
           status?: string
           subtotal?: number
           tax_amount?: number
@@ -2178,6 +2235,7 @@ export type Database = {
           notes?: string | null
           payment_method?: string
           sale_date?: string
+          shift_id?: string | null
           status?: string
           subtotal?: number
           tax_amount?: number
@@ -2191,6 +2249,13 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "cash_register_shifts"
             referencedColumns: ["id"]
           },
         ]
@@ -2328,6 +2393,7 @@ export type Database = {
           payment_date: string
           reference: string | null
           sale_id: string | null
+          shift_id: string | null
           status: string
           updated_at: string
           user_id: string | null
@@ -2344,6 +2410,7 @@ export type Database = {
           payment_date?: string
           reference?: string | null
           sale_id?: string | null
+          shift_id?: string | null
           status?: string
           updated_at?: string
           user_id?: string | null
@@ -2359,6 +2426,7 @@ export type Database = {
           payment_date?: string
           reference?: string | null
           sale_id?: string | null
+          shift_id?: string | null
           status?: string
           updated_at?: string
           user_id?: string | null
@@ -2369,6 +2437,13 @@ export type Database = {
             columns: ["sale_id"]
             isOneToOne: false
             referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_payments_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "cash_register_shifts"
             referencedColumns: ["id"]
           },
         ]
